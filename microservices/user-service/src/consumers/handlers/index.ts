@@ -9,4 +9,6 @@ export const paymentEventRegistry = new Map<
   ['user.payment.completed', handleSubscriptionUpdate],
   ['user.payment.failed', handleSubscriptionUpdate],
   ['user.subscription.canceled', handleSubscriptionUpdate],
+  ['user.subscription.cancel_scheduled', handleSubscriptionUpdate],
+  ['user.stripe_customer.linked', handleSubscriptionUpdate],
 ]);

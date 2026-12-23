@@ -1,28 +1,10 @@
 import crypto from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { parseCookies, serializeCookie } from 'oslo/cookie';
-import { createProducer } from '../config/kafka-client.js';
 import { auth } from '../config/lucia-config.js';
 import { magicLinkProvider } from '../config/magic-link-config.js';
 
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
-const TOKEN_EXPIRY_MINUTES = 15;
-const KAFKA_ENABLED = process.env.KAFKA_ENABLED !== 'false';
-
-let producer: ReturnType<typeof createProducer> | null = null;
-function getProducer() {
-  if (!producer && KAFKA_ENABLED) {
-    producer = createProducer();
-    producer.connect().catch(err => console.error('Kafka producer connection error:', err));
-    process.on('SIGTERM', async () => {
-      if (producer) {
-        await producer.disconnect();
-      }
-      process.exit(0);
-    });
-  }
-  return producer;
-}
 
 export const generateStateToken = (): string => {
   return crypto.randomBytes(32).toString('hex');
@@ -69,39 +51,7 @@ export async function handleRegistration(
   // @ts-expect-error
   await auth.adapter.User.insertOne(newUser);
   const magicLink = await magicLinkProvider.generateMagicLink(userId, state);
-
-  if (KAFKA_ENABLED) {
-    const kafkaProducer = getProducer();
-    if (kafkaProducer) {
-      try {
-        const token = new URL(magicLink).searchParams.get('token') || '';
-        await kafkaProducer.send({
-          topic: 'email-events',
-          messages: [
-            {
-              key: 'send.magic-link.email',
-              value: JSON.stringify({
-                email,
-                variables: {
-                  token,
-                  link: magicLink,
-                  expiryMinutes: TOKEN_EXPIRY_MINUTES,
-                },
-              }),
-            },
-          ],
-        });
-      } catch (error) {
-        const errorMessage =
-          typeof error === 'object' && error !== null && 'message' in error
-            ? (error as { message?: string }).message
-            : String(error);
-        throw new Error(`Failed to send magic link: ${errorMessage}`);
-      }
-    }
-  } else {
-    console.log(`[DEV] Magic link: ${magicLink}`);
-  }
+  await magicLinkProvider.sendMagicLink(email, magicLink);
 
   return { sessionId: '', redirectUrl: `${FRONTEND_URL}/magic-link-sent` };
 }
@@ -118,39 +68,7 @@ export async function handleLogin(
   }
 
   const magicLink = await magicLinkProvider.generateMagicLink(user._id, state);
-
-  if (KAFKA_ENABLED) {
-    const kafkaProducer = getProducer();
-    if (kafkaProducer) {
-      try {
-        const token = new URL(magicLink).searchParams.get('token') || '';
-        await kafkaProducer.send({
-          topic: 'email-events',
-          messages: [
-            {
-              key: 'send.magic-link.email',
-              value: JSON.stringify({
-                email,
-                variables: {
-                  token,
-                  link: magicLink,
-                  expiryMinutes: TOKEN_EXPIRY_MINUTES,
-                },
-              }),
-            },
-          ],
-        });
-      } catch (error) {
-        const errorMessage =
-          typeof error === 'object' && error !== null && 'message' in error
-            ? (error as { message?: string }).message
-            : String(error);
-        throw new Error(`Failed to send magic link: ${errorMessage}`);
-      }
-    }
-  } else {
-    console.log(`[DEV] Magic link: ${magicLink}`);
-  }
+  await magicLinkProvider.sendMagicLink(email, magicLink);
 
   return { sessionId: '', redirectUrl: `${FRONTEND_URL}/magic-link-sent` };
 }

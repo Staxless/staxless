@@ -1,4 +1,6 @@
 import { createConsumer } from '../config/kafka-client.js';
+import { getProducer } from '../config/kafka-producer.js';
+import { processWithDeadLetter } from '../lib/dead-letter.js';
 import { authEventRegistry } from './handlers/index.js';
 
 const consumer = createConsumer('auth-service-group');
@@ -8,27 +10,16 @@ export const startAuthConsumer = async () => {
   await consumer.subscribe({ topic: 'auth-events', fromBeginning: true });
 
   await consumer.run({
-    eachMessage: async ({ message }) => {
-      const eventKey = message.key?.toString();
-      if (!(eventKey && authEventRegistry.has(eventKey))) {
-        throw new Error(
-          `[Auth Consumer] No handler registered for event ${eventKey}`
-        );
-      }
-
-      const handler = authEventRegistry.get(eventKey);
+    eachMessage: async (payload) => {
+      const eventKey = payload.message.key?.toString();
+      const handler = eventKey ? authEventRegistry.get(eventKey) : undefined;
       if (!handler) {
-        throw new Error(
-          `[Auth Consumer] No handler found for event ${eventKey}`
-        );
+        console.warn(`[Auth Consumer] No handler for event ${eventKey}, skipping`);
+        return;
       }
-      try {
-        await handler(message);
-      } catch (error) {
-        throw new Error(
-          `[Auth Consumer] Error processing event ${eventKey}, error: ${error}`
-        );
-      }
+      await processWithDeadLetter(payload, handler, getProducer);
     },
   });
 };
+
+export const stopAuthConsumer = () => consumer.disconnect();

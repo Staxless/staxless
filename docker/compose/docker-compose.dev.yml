@@ -248,6 +248,8 @@ services:
         kafka-topics --create --topic payment-events --bootstrap-server kafka:29092 --partitions 1 --replication-factor 1 &&
         kafka-topics --create --topic user-events --bootstrap-server kafka:29092 --partitions 1 --replication-factor 1 &&
         kafka-topics --create --topic session-validation-replies --bootstrap-server kafka:29092 --partitions 1 --replication-factor 1 &&
+        kafka-topics --create --topic auth-events.dlq --bootstrap-server kafka:29092 --partitions 1 --replication-factor 1 &&
+        kafka-topics --create --topic payment-events.dlq --bootstrap-server kafka:29092 --partitions 1 --replication-factor 1 &&
         echo 'Topics created successfully.'
       "
     volumes:

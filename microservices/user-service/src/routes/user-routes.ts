@@ -12,7 +12,7 @@ router.get('/user/settings', async (req: Request, res: Response): Promise<void> 
       return;
     }
 
-    let userInfo: { id: string };
+    let userInfo: { user_id: string };
     try {
       userInfo = JSON.parse(
         typeof userInfoHeader === 'string' ? userInfoHeader : userInfoHeader[0]
@@ -22,7 +22,7 @@ router.get('/user/settings', async (req: Request, res: Response): Promise<void> 
       return;
     }
 
-    const user = await User.findOne({ _id: userInfo.id });
+    const user = await User.findOne({ _id: userInfo.user_id });
 
     if (!user) {
       res.status(404).json({ error: 'User not found' });

@@ -125,7 +125,11 @@ router.post(
     if (!userInfoString) {
       return res.status(400).json({ error: 'User information not found' });
     }
-    let userInfo: { user_id: string };
+    let userInfo: {
+      user_id: string;
+      email?: string | null;
+      stripe_customer_id?: string;
+    };
     try {
       userInfo = JSON.parse(userInfoString);
     } catch (error: unknown) {
@@ -144,26 +148,17 @@ router.post(
       );
       const isRecurring = price.recurring !== null;
       const mode = isRecurring ? 'subscription' : 'payment';
-      const desiredCustomerId = `cust_${userInfo.user_id}`;
-      let customerId: string;
-      try {
-        const existingCustomer =
-          await stripe.customers.retrieve(desiredCustomerId);
-        customerId = existingCustomer.id;
-      } catch (error: unknown) {
-        if (
-          error instanceof Stripe.errors.StripeError &&
-          error.code === 'resource_missing'
-        ) {
-          const customer = await stripe.customers.create({
-            // @ts-expect-error
-            id: desiredCustomerId,
-          });
-          customerId = customer.id;
-        } else {
-          throw error;
-        }
-      }
+      const customerId =
+        userInfo.stripe_customer_id ??
+        (
+          await stripe.customers.create(
+            {
+              email: userInfo.email ?? undefined,
+              metadata: { user_id: userInfo.user_id },
+            },
+            { idempotencyKey: `customer-${userInfo.user_id}` }
+          )
+        ).id;
       const sessionConfig: Stripe.Checkout.SessionCreateParams = {
         payment_method_types: ['card'],
         mode,

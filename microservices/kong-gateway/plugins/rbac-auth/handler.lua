@@ -82,7 +82,8 @@ function RBACAuthHandler:access(conf)
     user_id = user.id,
     email = user.email,
     roles = user.roles,
-    name = user.name
+    name = user.name,
+    stripe_customer_id = user.stripe_customer_id
   }))
 end
 

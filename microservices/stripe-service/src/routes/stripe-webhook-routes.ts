@@ -1,8 +1,8 @@
 import express, { type Request, type Response } from 'express';
 import Stripe from 'stripe';
-import { createProducer } from '../config/kafka-client';
+import { getProducer } from '../config/kafka-producer.js';
 import { loadSecret } from '../lib/secrets-manager.js';
-import { handleEvent } from '../lib/stripe-webhook-handlers';
+import { handleEvent, PermanentEventError } from '../lib/stripe-webhook-handlers.js';
 
 const router = express.Router();
 
@@ -28,44 +28,7 @@ const webhookSecret =
   (loadSecret('STRIPE_WEBHOOK_SECRET') as string) ??
   process.env.STRIPE_WEBHOOK_SECRET;
 
-const producer = createProducer();
-let isProducerConnected = false;
-
-(async () => {
-  try {
-    await producer.connect();
-    isProducerConnected = true;
-    console.log('✅ Kafka producer connected successfully');
-  } catch (error) {
-    console.error('⚠️  Failed to connect Kafka producer:', error);
-    console.warn(
-      '⚠️  Webhooks will be processed but events will not be sent to Kafka'
-    );
-  }
-})();
-
-process.on('SIGTERM', async () => {
-  console.log('🛑 SIGTERM received, disconnecting Kafka producer...');
-  try {
-    await producer.disconnect();
-    console.log('✅ Kafka producer disconnected');
-  } catch (error) {
-    console.error('❌ Error disconnecting Kafka producer:', error);
-  }
-});
-
-process.on('SIGINT', async () => {
-  console.log('🛑 SIGINT received, disconnecting Kafka producer...');
-  try {
-    await producer.disconnect();
-    console.log('✅ Kafka producer disconnected');
-  } catch (error) {
-    console.error('❌ Error disconnecting Kafka producer:', error);
-  }
-  process.exit(0);
-});
-
-router.post('/webhook', (req: Request, res: Response) => {
+router.post('/webhook', async (req: Request, res: Response) => {
   const sig = req.headers['stripe-signature'];
 
   if (!sig) {
@@ -84,22 +47,28 @@ router.post('/webhook', (req: Request, res: Response) => {
     return res.status(400).send(`Webhook Error: ${error.message}`);
   }
 
-  res.json({ received: true });
-
-  if (isProducerConnected) {
-    handleEvent(event, stripe, producer)
-      .then(() => {
-        console.log('✅ Event processed successfully:', event.type);
-      })
-      .catch((error) => {
-        console.error('❌ Event processing failed:', event.type, error);
-      });
-  } else {
-    console.warn(
-      '⚠️  Kafka producer not connected, skipping event processing for:',
-      event.type
+  try {
+    const producer = await getProducer();
+    await handleEvent(event, stripe, producer);
+    console.log('✅ Event processed successfully:', event.type);
+    return res.json({ received: true });
+  } catch (error) {
+    if (error instanceof PermanentEventError) {
+      console.error(
+        '❌ Event cannot be processed, not retrying:',
+        event.type,
+        event.id,
+        error.message
+      );
+      return res.json({ received: true });
+    }
+    console.error(
+      '❌ Event processing failed, Stripe will retry:',
+      event.type,
+      event.id,
+      error
     );
-    console.warn('⚠️  Event data:', JSON.stringify(event, null, 2));
+    return res.status(500).send('Event processing failed');
   }
 });
 

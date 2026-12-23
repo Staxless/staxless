@@ -27,7 +27,7 @@ export const initializeCollection = async (): Promise<
   Collection<SessionSchema>
 > => {
   try {
-    const db = database.getClient();
+    const db = await database.getClient();
     const collections = await db.listCollections({ name: 'session' }).toArray();
     if (collections.length === 0) {
       await db.createCollection('session', {

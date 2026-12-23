@@ -1,18 +1,9 @@
 import Stripe from 'stripe';
-import { Producer } from 'kafkajs';
+import type { Producer } from 'kafkajs';
 
-export async function sendPaymentEvent(
-  producer: Producer,
-  key: string,
-  data: object,
-  topic = 'payment-events'
-): Promise<void> {
-  await producer.connect();
-  await producer.send({
-    topic,
-    messages: [{ key, value: JSON.stringify(data) }],
-  });
-}
+export type PublishPaymentEvent = (key: string, data: object) => Promise<void>;
+
+export class PermanentEventError extends Error {}
 
 export async function getSubscriptionDetails(
   stripe: Stripe,
@@ -28,11 +19,18 @@ export async function getSubscriptionDetails(
 async function handleCheckoutSessionCompleted(
   session: Stripe.Checkout.Session,
   stripe: Stripe,
-  producer: Producer
+  publish: PublishPaymentEvent
 ) {
   const userId = session.metadata?.userId;
   if (!userId) {
-    throw new Error('User ID missing in session metadata');
+    throw new PermanentEventError('User ID missing in session metadata');
+  }
+
+  if (typeof session.customer === 'string') {
+    await publish('user.stripe_customer.linked', {
+      id: userId,
+      stripeCustomerId: session.customer,
+    });
   }
 
   if (session.mode === 'subscription' && session.subscription) {
@@ -40,7 +38,7 @@ async function handleCheckoutSessionCompleted(
       session.subscription as string
     );
     const { subscriptionType, endDate } = await getSubscriptionDetails(stripe, subscription);
-    await sendPaymentEvent(producer, 'user.subscription.updated', {
+    await publish('user.subscription.updated', {
       id: userId,
       status: subscription.status,
       subscriptionId: subscription.id,
@@ -48,7 +46,7 @@ async function handleCheckoutSessionCompleted(
       endDate,
     });
   } else if (session.mode === 'payment') {
-    await sendPaymentEvent(producer, 'user.payment.completed', {
+    await publish('user.payment.completed', {
       id: userId,
       status: 'active',
       paymentId: session.payment_intent,
@@ -61,18 +59,18 @@ async function handleCheckoutSessionCompleted(
 async function handleSubscriptionCreated(
   subscription: Stripe.Subscription,
   stripe: Stripe,
-  producer: Producer
+  publish: PublishPaymentEvent
 ) {
   const userId = subscription.metadata?.userId;
   if (!userId) {
-    throw new Error('User ID missing in subscription metadata');
+    throw new PermanentEventError('User ID missing in subscription metadata');
   }
 
   const { subscriptionType, endDate } = await getSubscriptionDetails(stripe, subscription);
   await stripe.subscriptions.update(subscription.id, {
     metadata: { ...subscription.metadata, subscriptionId: subscription.id },
   });
-  await sendPaymentEvent(producer, 'user.subscription.updated', {
+  await publish('user.subscription.updated', {
     id: userId,
     status: subscription.status,
     subscriptionId: subscription.id,
@@ -84,15 +82,15 @@ async function handleSubscriptionCreated(
 async function handleSubscriptionDeleted(
   subscription: Stripe.Subscription,
   stripe: Stripe,
-  producer: Producer
+  publish: PublishPaymentEvent
 ) {
   const userId = subscription.metadata?.userId;
   if (!userId) {
-    throw new Error('User ID missing in subscription metadata');
+    throw new PermanentEventError('User ID missing in subscription metadata');
   }
 
   const { subscriptionType, endDate } = await getSubscriptionDetails(stripe, subscription);
-  await sendPaymentEvent(producer, 'user.subscription.canceled', {
+  await publish('user.subscription.canceled', {
     id: userId,
     status: 'canceled',
     subscriptionId: subscription.id,
@@ -109,11 +107,11 @@ async function handleSubscriptionUpdated(
   subscription: Stripe.Subscription,
   event: Stripe.Event,
   stripe: Stripe,
-  producer: Producer
+  publish: PublishPaymentEvent
 ) {
   const userId = subscription.metadata?.userId;
   if (!userId) {
-    throw new Error('User ID missing in subscription metadata');
+    throw new PermanentEventError('User ID missing in subscription metadata');
   }
 
   const previousAttributes = (event.data.previous_attributes || {}) as Partial<Stripe.Subscription>;
@@ -123,8 +121,7 @@ async function handleSubscriptionUpdated(
     previousAttributes.cancel_at_period_end !== undefined &&
     subscription.cancel_at_period_end;
 
-  await sendPaymentEvent(
-    producer,
+  await publish(
     isCancellationScheduled ? 'user.subscription.cancel_scheduled' : 'user.subscription.updated',
     {
       id: userId,
@@ -141,7 +138,7 @@ async function handleSubscriptionUpdated(
 async function handleInvoicePaid(
   invoice: Stripe.Invoice,
   stripe: Stripe,
-  producer: Producer
+  publish: PublishPaymentEvent
 ) {
   const subscriptionId = invoice.subscription as string;
   if (!subscriptionId) return;
@@ -149,11 +146,11 @@ async function handleInvoicePaid(
   const subscription = await stripe.subscriptions.retrieve(subscriptionId);
   const userId = subscription.metadata?.userId;
   if (!userId) {
-    throw new Error('User ID missing in subscription metadata');
+    throw new PermanentEventError('User ID missing in subscription metadata');
   }
 
   const { subscriptionType, endDate } = await getSubscriptionDetails(stripe, subscription);
-  await sendPaymentEvent(producer, 'user.subscription.updated', {
+  await publish('user.subscription.updated', {
     id: userId,
     status: subscription.status,
     subscriptionId,
@@ -165,7 +162,7 @@ async function handleInvoicePaid(
 async function handleInvoicePaymentFailed(
   invoice: Stripe.Invoice,
   stripe: Stripe,
-  producer: Producer
+  publish: PublishPaymentEvent
 ) {
   const subscriptionId = invoice.subscription as string;
   if (!subscriptionId) return;
@@ -173,10 +170,10 @@ async function handleInvoicePaymentFailed(
   const subscription = await stripe.subscriptions.retrieve(subscriptionId);
   const userId = subscription.metadata?.userId;
   if (!userId) {
-    throw new Error('User ID missing in subscription metadata');
+    throw new PermanentEventError('User ID missing in subscription metadata');
   }
 
-  await sendPaymentEvent(producer, 'user.payment.failed', {
+  await publish('user.payment.failed', {
     id: userId,
     status: subscription.status,
     subscriptionId,
@@ -193,12 +190,27 @@ export async function handleEvent(
   stripe: Stripe,
   producer: Producer
 ): Promise<void> {
-  const handlers: { [key: string]: (data: any, stripe: Stripe, producer: Producer, event?: Stripe.Event) => Promise<void> } = {
+  const publish: PublishPaymentEvent = async (key, data) => {
+    await producer.send({
+      topic: 'payment-events',
+      messages: [
+        {
+          key,
+          value: JSON.stringify(data),
+          headers: { 'stripe-event-id': event.id },
+        },
+      ],
+    });
+  };
+
+  const handlers: {
+    [key: string]: (data: any, stripe: Stripe, publish: PublishPaymentEvent) => Promise<void>;
+  } = {
     'checkout.session.completed': handleCheckoutSessionCompleted,
     'customer.subscription.created': handleSubscriptionCreated,
     'customer.subscription.deleted': handleSubscriptionDeleted,
-    'customer.subscription.updated': (data, stripe, producer, event) =>
-      handleSubscriptionUpdated(data, event!, stripe, producer),
+    'customer.subscription.updated': (data, stripe, publish) =>
+      handleSubscriptionUpdated(data, event, stripe, publish),
     'invoice.paid': handleInvoicePaid,
     'invoice.payment_succeeded': handleInvoicePaid,
     'invoice.payment_failed': handleInvoicePaymentFailed,
@@ -206,6 +218,6 @@ export async function handleEvent(
 
   const handler = handlers[event.type];
   if (handler) {
-    await handler(event.data.object, stripe, producer, event);
+    await handler(event.data.object, stripe, publish);
   }
 }
