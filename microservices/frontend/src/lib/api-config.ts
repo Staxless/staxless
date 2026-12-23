@@ -1,3 +1,3 @@
 export function getApiGatewayUrl(): string {
-  return 'http://kong-api-gateway:8000';
+  return process.env.INTERNAL_API_GATEWAY_URL ?? 'http://kong-api-gateway:8000';
 }

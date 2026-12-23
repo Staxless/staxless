@@ -6,24 +6,32 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { logout } from '@/lib/signout-user';
 import { useUser } from '@/contexts/user-context';
+import { useToast } from '@/hooks/use-toast';
 import { BRAND_CONFIG } from '@config/brand-config';
 
 export function SignOutButton() {
   const router = useRouter();
   const { clearUser } = useUser();
+  const { toast } = useToast();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const colors = BRAND_CONFIG.brand.colors;
 
   const handleSignOut = async () => {
     setIsSigningOut(true);
+    const result = await logout();
+
+    if (!result.success) {
+      toast({
+        title: 'Sign out failed',
+        description: result.error,
+        variant: 'destructive',
+      });
+      setIsSigningOut(false);
+      return;
+    }
 
     clearUser();
-
-    router.push('/');
-
-    logout().catch(() => {
-    });
-
+    router.replace('/');
     router.refresh();
   };
 

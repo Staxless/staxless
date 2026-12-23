@@ -113,6 +113,7 @@ services:
       <<: [*common-environment]
       PORT: 3000
       HOST: 0.0.0.0
+      INTERNAL_API_GATEWAY_URL: http://kong-api-gateway:8000
     deploy:
       mode: replicated
       replicas: 2

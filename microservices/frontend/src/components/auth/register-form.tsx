@@ -73,10 +73,7 @@ export function RegisterForm() {
 
   const handleOAuthRedirect = (url: string) => {
     setIsRedirecting(true);
-    if (url === 'https://localhost:3000/session') {
-    } else {
-      router.push(url);
-    }
+    window.location.href = url;
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {

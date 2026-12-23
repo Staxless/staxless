@@ -52,6 +52,7 @@ services:
       - ../../environments/dev/staxless.dev.env
     environment:
       <<: *common-environment
+      INTERNAL_API_GATEWAY_URL: http://kong-api-gateway:8000
     networks:
       frontend:
         aliases:
