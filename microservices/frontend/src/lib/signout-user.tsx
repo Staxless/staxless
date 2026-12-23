@@ -14,7 +14,7 @@ export async function logout(): Promise<LogoutResult> {
   const authSession = cookieStore.get('auth_session');
 
   if (!authSession) {
-    return { success: false, error: 'Auth session not found' };
+    return { success: true };
   }
 
   try {

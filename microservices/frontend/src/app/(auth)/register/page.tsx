@@ -12,8 +12,6 @@ import {
 } from '@/components/ui/card';
 import { BRAND_CONFIG } from '@config/brand-config';
 
-export const dynamic = 'force-dynamic';
-
 export const metadata: Metadata = {
   title: 'Register',
 };

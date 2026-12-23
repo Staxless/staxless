@@ -42,10 +42,7 @@ export function LoginForm() {
 
   const handleOAuthRedirect = (url: string) => {
     setIsRedirecting(true);
-    if (url === 'https://localhost:3000/session') {
-    } else {
-      window.location.href = url;
-    }
+    window.location.href = url;
   };
 
   async function handleMagicLinkSubmit(e: FormEvent) {
