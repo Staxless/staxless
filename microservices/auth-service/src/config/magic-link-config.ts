@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { getMagicLinks } from './collections.js';
 import { getProducer } from './kafka-producer.js';
 import { auth } from './lucia-config.js';
 
@@ -11,8 +12,8 @@ export class MagicLinkProvider {
     const token = randomBytes(32).toString('hex');
     const expiresAt = new Date(Date.now() + TOKEN_EXPIRY_MINUTES * 60 * 1000);
 
-    // @ts-expect-error
-    await auth.adapter.MagicLink.insertOne({
+    const magicLinks = await getMagicLinks();
+    await magicLinks.insertOne({
       token,
       user_id: userId,
       expires_at: expiresAt,
@@ -55,21 +56,19 @@ export class MagicLinkProvider {
   }
 
   async validateMagicLink(token: string): Promise<string> {
-    // @ts-expect-error
-    const magicLink = await auth.adapter.MagicLink.findOne({ token });
+    const magicLinks = await getMagicLinks();
+    const magicLink = await magicLinks.findOne({ token });
     if (!magicLink) {
       throw new Error('Invalid or expired magic link');
     }
 
     if (new Date() > new Date(magicLink.expires_at)) {
-      // @ts-expect-error
-      await auth.adapter.MagicLink.deleteOne({ token });
+      await magicLinks.deleteOne({ token });
       throw new Error('Magic link expired');
     }
 
     const session = await auth.createSession(magicLink.user_id, {});
-    // @ts-expect-error
-    await auth.adapter.MagicLink.deleteOne({ token });
+    await magicLinks.deleteOne({ token });
 
     return session.id;
   }

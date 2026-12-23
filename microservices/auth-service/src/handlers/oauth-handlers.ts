@@ -3,12 +3,14 @@ import { generateCodeVerifier, OAuth2RequestError } from 'arctic';
 import axios from 'axios';
 import type { NextFunction, Request, Response } from 'express';
 import { parseCookies, serializeCookie } from 'oslo/cookie';
+import { getUsers, type UserDoc } from '../config/collections.js';
 import { auth } from '../config/lucia-config.js';
 import { providers } from '../config/oauth-config.js';
 import type {
   NormalizedUserInfo,
   Provider,
 } from '../lib/providers/provider-types.js';
+import { OauthAccount } from '../models/oauth-account-model.js';
 
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 
@@ -37,24 +39,22 @@ export async function getUserInfo(
   if (!code) {
     throw new Error('Authorization code missing');
   }
-  if (!provider.instance) {
-    throw new Error('Provider instance not configured');
-  }
   try {
-    let codeVerifier: string | undefined;
-    if (provider.usePKCE) {
-      codeVerifier = parseCookies(req?.headers.cookie ?? '').get(
+    let tokens: { accessToken: string };
+    if (provider.oauth.usePKCE) {
+      const codeVerifier = parseCookies(req?.headers.cookie ?? '').get(
         'code_verifier'
       );
       if (!codeVerifier) {
         throw new Error('Code verifier missing for PKCE flow');
       }
+      tokens = await provider.oauth.client.validateAuthorizationCode(
+        code,
+        codeVerifier
+      );
+    } else {
+      tokens = await provider.oauth.client.validateAuthorizationCode(code);
     }
-    const tokens =
-      provider.usePKCE && codeVerifier
-        ? await provider.instance.validateAuthorizationCode(code, codeVerifier)
-        : // @ts-expect-error
-          await provider.instance.validateAuthorizationCode(code);
     const userResponse = await axios.get(provider.userInfoUrl, {
       headers: { Authorization: `Bearer ${tokens.accessToken}` },
     });
@@ -71,8 +71,7 @@ export async function createOAuthAccount(
   providerUserId: string,
   providerId: string
 ): Promise<void> {
-  // @ts-expect-error: Adapter typing to be resolved
-  await auth.adapter.OauthAccount.insertOne({
+  await OauthAccount.create({
     provider_id: providerId,
     provider_user_id: providerUserId,
     user_id: userId,
@@ -82,12 +81,8 @@ export async function createOAuthAccount(
 export async function findOAuthAccount(
   providerUserId: string,
   providerId: string
-): Promise<Record<string, unknown> | null> {
-  // @ts-expect-error: Adapter typing to be resolved
-  return await auth.adapter.OauthAccount.findOne({
-    provider_id: providerId,
-    provider_user_id: providerUserId,
-  });
+) {
+  return await OauthAccount.findByProvider(providerId, providerUserId);
 }
 
 export async function handleRegistration(
@@ -99,7 +94,7 @@ export async function handleRegistration(
     throw new Error('OAuth account already in use. Please login.');
   }
   const userId = crypto.randomUUID();
-  const newUser = {
+  const newUser: UserDoc = {
     _id: userId,
     firstname: oauthUser.fname || '',
     lastname: oauthUser.lname || '',
@@ -112,8 +107,7 @@ export async function handleRegistration(
     },
     roles: ['user'],
   };
-  // @ts-expect-error: Adapter typing to be resolved
-  await auth.adapter.User.insertOne(newUser);
+  await (await getUsers()).insertOne(newUser);
   await createOAuthAccount(userId, oauthUser.id, provider.name);
   const session = await auth.createSession(userId, {});
   return { sessionId: session.id, redirectUrl: 'checkout' };
@@ -127,7 +121,7 @@ export async function handleLogin(
   if (!oauthAccount) {
     throw new Error('No account found. Please register.');
   }
-  const session = await auth.createSession(oauthAccount.user_id as string, {});
+  const session = await auth.createSession(oauthAccount.user_id, {});
   return { sessionId: session.id, redirectUrl: 'dashboard' };
 }
 
@@ -184,7 +178,7 @@ export const initializeOAuthFlow = (action: string) => {
       return;
     }
 
-    if (!provider?.instance) {
+    if (!provider) {
       res.redirect(
         `${FRONTEND_URL}/login?error=Invalid provider ${providerName}`
       );
@@ -194,9 +188,6 @@ export const initializeOAuthFlow = (action: string) => {
     try {
       const state = crypto.randomBytes(16).toString('hex');
       const csrfToken = generateCSRFToken();
-      const codeVerifier = provider.usePKCE
-        ? generateCodeVerifier()
-        : undefined;
 
       const cookieOptions = {
         path: '/',
@@ -216,24 +207,19 @@ export const initializeOAuthFlow = (action: string) => {
         }),
       ];
 
-      if (provider.usePKCE && codeVerifier) {
+      let authUrl: URL;
+      if (provider.oauth.usePKCE) {
+        const codeVerifier = generateCodeVerifier();
         cookies.push(
           serializeCookie('code_verifier', codeVerifier, cookieOptions)
         );
-      }
-
-      let authUrl: URL;
-      if (provider.usePKCE && codeVerifier) {
-        authUrl = await provider.instance.createAuthorizationURL(
+        authUrl = await provider.oauth.client.createAuthorizationURL(
           state,
           codeVerifier,
-          {
-            scopes: provider.scopes as string[],
-          }
+          { scopes: provider.scopes }
         );
       } else {
-        // @ts-expect-error
-        authUrl = await provider.instance.createAuthorizationURL(state, {
+        authUrl = await provider.oauth.client.createAuthorizationURL(state, {
           scopes: provider.scopes,
         });
       }

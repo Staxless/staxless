@@ -10,17 +10,16 @@ export interface QueryParams<T> {
   options?: Record<string, any>;
 }
 
-export abstract class BaseDatabase {
-  protected client: any;
+export abstract class BaseDatabase<TDb> {
   protected params: DatabaseConnectionParams;
 
   constructor(params: DatabaseConnectionParams) {
     this.params = params;
   }
- 
+
   abstract connect(): Promise<void>;
   abstract disconnect(): Promise<void>;
-  abstract getClient(): any;
+  abstract getClient(): Promise<TDb>;
   abstract find<T>(params: QueryParams<T>): Promise<T[]>;
   abstract insertOne<T>(params: QueryParams<T>): Promise<void>;
   abstract update<T>(params: QueryParams<T>): Promise<void>;

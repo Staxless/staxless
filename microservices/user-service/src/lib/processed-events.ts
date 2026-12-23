@@ -1,5 +1,5 @@
 import type { KafkaMessage } from 'kafkajs';
-import type { Collection, Db } from 'mongodb';
+import type { Collection } from 'mongodb';
 import { database } from '../config/db-config.js';
 
 const RETENTION_SECONDS = 30 * 24 * 60 * 60;
@@ -10,7 +10,7 @@ let collection: Promise<Collection<ProcessedEvent>> | null = null;
 
 function getCollection(): Promise<Collection<ProcessedEvent>> {
   collection ??= (async () => {
-    const db: Db = await database.getClient();
+    const db = await database.getClient();
     const processed = db.collection<ProcessedEvent>('processedEvents');
     await processed.createIndex(
       { processedAt: 1 },

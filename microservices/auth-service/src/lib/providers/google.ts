@@ -1,5 +1,5 @@
 import * as arctic from "arctic";
-import { Provider, ProviderConfig, NormalizedUserInfo } from "./provider-types.js";
+import { Provider, type ProviderConfig, type NormalizedUserInfo, type OAuthClient } from "./provider-types.js";
 import { loadSecret } from "../../lib/secrets-manager.js";
 
 const config: ProviderConfig = {
@@ -7,7 +7,6 @@ const config: ProviderConfig = {
   clientSecret: loadSecret('GOOGLE_CLIENT_SECRET') ?? process.env.GOOGLE_CLIENT_SECRET ?? "",
   userInfoUrl: "https://www.googleapis.com/oauth2/v3/userinfo",
   scopes: ["profile", "email", "openid"],
-  usePKCE: true,
 };
 
 export class GoogleProvider extends Provider {
@@ -15,14 +14,17 @@ export class GoogleProvider extends Provider {
     super(config, "google");
   }
 
-  protected createProviderInstance(): arctic.Google {
+  protected createOAuthClient(): OAuthClient {
     const { clientId, clientSecret } = this.config;
     if (!clientId || !clientSecret) {
       throw new Error("Google requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET");
     }
     const redirectUri = `${process.env.API_GATEWAY_URL}/oauth/google/callback`;
-     
-    return new arctic.Google(clientId, clientSecret, redirectUri);
+
+    return {
+      usePKCE: true,
+      client: new arctic.Google(clientId, clientSecret, redirectUri),
+    };
   }
 
   public normalizeUserInfo(userInfo: any): NormalizedUserInfo {

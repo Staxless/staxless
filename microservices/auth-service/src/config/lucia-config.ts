@@ -1,12 +1,7 @@
 import { MongodbAdapter } from '@lucia-auth/adapter-mongodb';
 import { Lucia } from 'lucia';
-import type { Collection, Db } from 'mongodb';
+import type { Db } from 'mongodb';
 import { database } from './db-config.js';
-
-interface CustomMongodbAdapter extends MongodbAdapter {
-  OauthAccount: Collection;
-  MagicLink: Collection;
-}
 
 export async function initializeLucia(): Promise<Lucia> {
   try {
@@ -14,10 +9,7 @@ export async function initializeLucia(): Promise<Lucia> {
     const adapter = new MongodbAdapter(
       db.collection('session'),
       db.collection('users')
-    ) as CustomMongodbAdapter;
-
-    adapter.OauthAccount = db.collection('oauthAccount');
-    adapter.MagicLink = db.collection('magicLinks');
+    );
 
     const lucia = new Lucia(adapter, {
       sessionCookie: {

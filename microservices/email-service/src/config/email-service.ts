@@ -11,7 +11,7 @@ export interface EmailData {
   to: string;
   subject: string;
   template?: string;
-  [key: string]: unknown;
+  'h:X-Mailgun-Variables'?: string;
 }
 
 export interface EmailService {
