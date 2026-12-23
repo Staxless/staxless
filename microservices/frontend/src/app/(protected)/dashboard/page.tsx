@@ -73,12 +73,10 @@ export default function DashboardPage() {
         minHeight: '100vh',
       }}
     >
-      {/* Confetti Trigger - only shows once after successful checkout */}
       <ConfettiTrigger />
       <Header />
       <div className="pt-20">
         <div className="container mx-auto p-6">
-          {/* Dashboard Header */}
           <div className="mb-8 flex flex-col items-start justify-between md:flex-row md:items-center">
             <div>
               <h1
@@ -128,7 +126,6 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* Stats Grid */}
           <div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
             {stats.map((stat) => (
               <Card
@@ -167,9 +164,7 @@ export default function DashboardPage() {
             ))}
           </div>
 
-          {/* Main Content Grid */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {/* Chart Card */}
             <Card
               className="border lg:col-span-2"
               style={{
@@ -207,7 +202,6 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
 
-            {/* Recent Activity */}
             <Card
               className="border"
               style={{
@@ -263,7 +257,6 @@ export default function DashboardPage() {
             </Card>
           </div>
 
-          {/* Quick Actions */}
           <div className="mt-8">
             <h2
               className="mb-4 font-semibold text-xl"

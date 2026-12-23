@@ -15,7 +15,6 @@ export default function WhyDifferent() {
       style={{ backgroundColor: colors.backgroundSecondary }}
     >
       <div className="container mx-auto px-4">
-        {/* Section Header */}
         <div className="max-w-3xl mx-auto text-center mb-12">
           <h2
             className="text-3xl md:text-4xl font-bold mb-4"
@@ -31,7 +30,6 @@ export default function WhyDifferent() {
           </p>
         </div>
 
-        {/* Comparison Table */}
         <div className="max-w-4xl mx-auto">
           <div
             className="rounded-xl overflow-hidden"
@@ -40,7 +38,6 @@ export default function WhyDifferent() {
               border: `1px solid ${colors.border}`,
             }}
           >
-            {/* Table Header */}
             <div
               className="grid grid-cols-3 gap-4 p-4"
               style={{
@@ -68,7 +65,6 @@ export default function WhyDifferent() {
               </div>
             </div>
 
-            {/* Table Rows */}
             {whyDifferent.comparisons.map((comparison, index) => (
               <div
                 key={index}
@@ -80,7 +76,6 @@ export default function WhyDifferent() {
                       : 'none',
                 }}
               >
-                {/* Aspect */}
                 <div
                   className="font-medium"
                   style={{ color: colors.textPrimary }}
@@ -88,7 +83,6 @@ export default function WhyDifferent() {
                   {comparison.aspect}
                 </div>
 
-                {/* Other Solutions */}
                 <div className="flex items-start gap-2">
                   <X
                     className="w-4 h-4 flex-shrink-0 mt-0.5"
@@ -102,7 +96,6 @@ export default function WhyDifferent() {
                   </span>
                 </div>
 
-                {/* Your Solution */}
                 <div className="flex items-start gap-2">
                   <Check
                     className="w-4 h-4 flex-shrink-0 mt-0.5"
@@ -119,7 +112,6 @@ export default function WhyDifferent() {
             ))}
           </div>
 
-          {/* Closing Statement */}
           <p
             className="text-center text-lg font-medium mt-8"
             style={{ color: colors.textPrimary }}

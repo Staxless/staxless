@@ -1,10 +1,3 @@
-/**
- * @file health-router.ts
- * @description Express router for health check endpoints in the authentication service.
- * Provides a simple `/health` endpoint to verify server uptime and status.
- * @module healthRouter
- */
-
 import type { NextFunction, Request, Response } from 'express';
 import { Router } from 'express';
 

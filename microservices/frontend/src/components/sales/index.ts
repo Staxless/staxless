@@ -1,20 +1,5 @@
-/**
- * Sales Page Components
- *
- * Export all sales page section components for easy importing.
- * The main SalesPage component assembles all sections in the optimal
- * conversion flow order.
- *
- * Usage:
- * import { SalesPage } from '@/components/sales';
- * // or import individual sections:
- * import { HeroHook, PurchasePitch } from '@/components/sales';
- */
-
-// Main page component
 export { default as SalesPage } from './SalesPage';
 
-// Individual section components
 export { default as HeroHook } from './HeroHook';
 export { default as CurrentReality } from './CurrentReality';
 export { default as Transformation } from './Transformation';

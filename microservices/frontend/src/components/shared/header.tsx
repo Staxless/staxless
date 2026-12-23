@@ -25,7 +25,6 @@ export default function Header() {
 
   const navItems = BRAND_CONFIG.navigation.main;
 
-  // Format user for UserMenu component
   const formattedUser = user
     ? {
         name: user.name || user.email.split('@')[0],

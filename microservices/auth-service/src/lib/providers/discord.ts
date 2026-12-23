@@ -1,9 +1,3 @@
-/**
- * @file DiscordProvider.ts
- * @description Discord OAuth provider implementation extending the base Provider class.
- * Manages OAuth client creation, configuration, and normalization of Discord user info.
- */
-
 import * as arctic from "arctic";
 import { Provider, ProviderConfig, NormalizedUserInfo } from "./provider-types.js";
 import { loadSecret } from "../../lib/secrets-manager.js";
@@ -16,25 +10,11 @@ const config: ProviderConfig = {
   usePKCE: false,
 };
 
-/**
- * Discord OAuth provider class.
- *
- * Extends the base Provider class to implement Discord-specific OAuth flow and user info normalization.
- *
- * @extends Provider
- */
 export class DiscordProvider extends Provider {
   constructor() {
     super(config, "discord");
   }
 
-  /**
-   * Creates an instance of the Arctic Discord OAuth client.
-   * 
-   * @protected
-   * @returns {arctic.Discord} Discord OAuth client instance.
-   * @throws Will throw an error if clientId or clientSecret are missing.
-   */
   protected createProviderInstance(): arctic.Discord {
     const { clientId, clientSecret } = this.config;
     if (!clientId || !clientSecret) {
@@ -45,13 +25,6 @@ export class DiscordProvider extends Provider {
     return new arctic.Discord(clientId, clientSecret, redirectUri);
   }
 
-  /**
-   * Normalizes the raw Discord user info into a standard format.
-   * 
-   * @param {any} userInfo - Raw user data from Discord API.
-   * @returns {NormalizedUserInfo} Normalized user object.
-   * @throws Will throw an error if user ID is missing from the data.
-   */
   public normalizeUserInfo(userInfo: any): NormalizedUserInfo {
     const id = userInfo.id;
     const name = userInfo.username || null;

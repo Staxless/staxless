@@ -1,6 +1,6 @@
 import type { KafkaMessage } from 'kafkajs';
 import { createProducer } from '../../config/kafka-client.js';
-import { auth } from '../../config/lucia-config.js'; // Adjust path if necessary
+import { auth } from '../../config/lucia-config.js';
 
 const producer = createProducer();
 
@@ -26,7 +26,6 @@ export default async function handleSessionValidation(message: KafkaMessage) {
     throw new Error(
       `[Session Validation] Error validating session ${sessionId}, error: ${error}`
     );
-    // Send a failure response if session validation fails
   } finally {
     await producer.disconnect();
   }

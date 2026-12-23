@@ -10,10 +10,8 @@ export function FormSkeleton({ fields = 5 }: { fields?: number }) {
         borderColor: BRAND_CONFIG.brand.colors.border,
       }}
     >
-      {/* Form title */}
       <Skeleton height="28px" width="200px" />
 
-      {/* Form fields */}
       {Array.from({ length: fields }).map((_, i) => (
         <div key={i} className="space-y-2">
           <Skeleton height="16px" width="100px" />
@@ -21,7 +19,6 @@ export function FormSkeleton({ fields = 5 }: { fields?: number }) {
         </div>
       ))}
 
-      {/* Buttons */}
       <div className="flex gap-3 pt-4">
         <Skeleton height="44px" width="120px" rounded="md" />
         <Skeleton height="44px" width="100px" rounded="md" />

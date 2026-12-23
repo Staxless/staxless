@@ -1,13 +1,3 @@
-/**
- * @file Sales Page Configuration
- * @description Centralized configuration for the sales/landing page content.
- * All copy and content should be edited here - components pull from this config.
- */
-
-// ============================================================================
-// TYPE DEFINITIONS
-// ============================================================================
-
 export interface HeroSection {
   headline: string;
   headlineHighlight?: string;
@@ -275,14 +265,7 @@ export interface SalesPageConfig {
   footer: FooterSection;
 }
 
-// ============================================================================
-// SALES PAGE CONFIGURATION
-// ============================================================================
-
 export const SALES_CONFIG: SalesPageConfig = {
-  // -------------------------------------------------------------------------
-  // SECTION 1: THE HERO HOOK
-  // -------------------------------------------------------------------------
   hero: {
     headline: 'Stop Struggling with',
     headlineHighlight: 'Outdated Solutions',
@@ -295,9 +278,6 @@ export const SALES_CONFIG: SalesPageConfig = {
     heroImage: '/images/hero-mockup.png',
   },
 
-  // -------------------------------------------------------------------------
-  // SECTION 2: ADDRESSING THE CURRENT REALITY
-  // -------------------------------------------------------------------------
   currentReality: {
     headline: 'Sound Familiar?',
     introText: "Can I be real with you for a moment?",
@@ -314,9 +294,6 @@ export const SALES_CONFIG: SalesPageConfig = {
       "And that's why I made it my mission to find a better way. Here's the thing — it doesn't have to be this hard.",
   },
 
-  // -------------------------------------------------------------------------
-  // SECTION 3: THE TRANSFORMATION
-  // -------------------------------------------------------------------------
   transformation: {
     headline: 'Imagine a Different Reality',
     visionStatement:
@@ -338,9 +315,6 @@ export const SALES_CONFIG: SalesPageConfig = {
       "This isn't just a dream — it's exactly what our members experience every day.",
   },
 
-  // -------------------------------------------------------------------------
-  // SECTION 4: ESTABLISH TRUST & THE DRUMROLL
-  // -------------------------------------------------------------------------
   trust: {
     headline: 'Hey, I Get It',
     founderName: 'Your Name',
@@ -370,9 +344,6 @@ export const SALES_CONFIG: SalesPageConfig = {
       "I've packaged everything I've learned into a comprehensive system. And now, I'm thrilled to share it with you.",
   },
 
-  // -------------------------------------------------------------------------
-  // SECTION 5: THE SOLUTION/YOUR OFFER
-  // -------------------------------------------------------------------------
   solution: {
     offerIntro: 'Introducing',
     offerName: 'The Complete System',
@@ -385,9 +356,6 @@ export const SALES_CONFIG: SalesPageConfig = {
     productImage: '/images/product-mockup.png',
   },
 
-  // -------------------------------------------------------------------------
-  // SECTION 6: FEATURES AND BENEFITS
-  // -------------------------------------------------------------------------
   features: {
     headline: "Here's What You Get",
     subheadline:
@@ -436,9 +404,6 @@ export const SALES_CONFIG: SalesPageConfig = {
     ],
   },
 
-  // -------------------------------------------------------------------------
-  // SECTION 7: THE OUTCOMES
-  // -------------------------------------------------------------------------
   outcomes: {
     headline: 'The Bottom Line',
     resultStatement:
@@ -467,9 +432,6 @@ export const SALES_CONFIG: SalesPageConfig = {
       "Once you implement what you learn, you'll wonder why you waited so long.",
   },
 
-  // -------------------------------------------------------------------------
-  // SECTION 8: THE REASSURANCE
-  // -------------------------------------------------------------------------
   reassurance: {
     headline: 'Why This Works',
     subheadline:
@@ -498,9 +460,6 @@ export const SALES_CONFIG: SalesPageConfig = {
     ],
   },
 
-  // -------------------------------------------------------------------------
-  // SECTION 9: SOCIAL PROOF AND TESTIMONIALS
-  // -------------------------------------------------------------------------
   socialProof: {
     headline: 'What Our Members Say',
     subheadline:
@@ -546,9 +505,6 @@ export const SALES_CONFIG: SalesPageConfig = {
     ],
   },
 
-  // -------------------------------------------------------------------------
-  // SECTION 10: BUT WAIT, THERE'S MORE!
-  // -------------------------------------------------------------------------
   bonus: {
     headline: 'But Wait, There\'s More!',
     subheadline:
@@ -578,9 +534,6 @@ export const SALES_CONFIG: SalesPageConfig = {
     ],
   },
 
-  // -------------------------------------------------------------------------
-  // SECTION 11: WHY BUY NOW?
-  // -------------------------------------------------------------------------
   urgency: {
     type: 'limited-time',
     headline: 'Special Launch Pricing',
@@ -590,9 +543,6 @@ export const SALES_CONFIG: SalesPageConfig = {
     ctaText: 'Lock In Your Spot',
   },
 
-  // -------------------------------------------------------------------------
-  // SECTION 12: WHAT'S INSIDE
-  // -------------------------------------------------------------------------
   whatsInside: {
     headline: 'Take a Peek Inside',
     subheadline:
@@ -645,9 +595,6 @@ export const SALES_CONFIG: SalesPageConfig = {
     ],
   },
 
-  // -------------------------------------------------------------------------
-  // SECTION 13: PURCHASE PITCH
-  // -------------------------------------------------------------------------
   purchasePitch: {
     headline: 'Ready to Get Started?',
     subheadline: 'Choose the plan that works best for you.',
@@ -711,9 +658,6 @@ export const SALES_CONFIG: SalesPageConfig = {
       'Join hundreds of others who have already transformed their results.',
   },
 
-  // -------------------------------------------------------------------------
-  // SECTION 14: MORE CASE STUDIES
-  // -------------------------------------------------------------------------
   caseStudies: {
     headline: 'Success Stories',
     subheadline:
@@ -754,9 +698,6 @@ export const SALES_CONFIG: SalesPageConfig = {
     ],
   },
 
-  // -------------------------------------------------------------------------
-  // SECTION 15: WHY IT'S DIFFERENT
-  // -------------------------------------------------------------------------
   whyDifferent: {
     headline: 'How We\'re Different',
     subheadline:
@@ -787,9 +728,6 @@ export const SALES_CONFIG: SalesPageConfig = {
       'We\'re committed to your success, not just your enrollment.',
   },
 
-  // -------------------------------------------------------------------------
-  // SECTION 16: WHO IT'S RIGHT FOR
-  // -------------------------------------------------------------------------
   whoItsFor: {
     headline: 'Is This Right For You?',
     subheadline: 'This program is designed for a specific type of person.',
@@ -808,9 +746,6 @@ export const SALES_CONFIG: SalesPageConfig = {
     ],
   },
 
-  // -------------------------------------------------------------------------
-  // SECTION 17: FAQ/CONTACT
-  // -------------------------------------------------------------------------
   faq: {
     headline: 'Frequently Asked Questions',
     subheadline:
@@ -874,9 +809,6 @@ export const SALES_CONFIG: SalesPageConfig = {
     },
   },
 
-  // -------------------------------------------------------------------------
-  // SECTION 18: FOOTER
-  // -------------------------------------------------------------------------
   footer: {
     links: [
       { text: 'Privacy Policy', url: '/legal/privacy' },
@@ -893,29 +825,16 @@ export const SALES_CONFIG: SalesPageConfig = {
   },
 };
 
-// ============================================================================
-// HELPER FUNCTIONS
-// ============================================================================
-
-/**
- * Get a specific section from the sales config
- */
 export function getSalesSection<K extends keyof SalesPageConfig>(
   section: K
 ): SalesPageConfig[K] {
   return SALES_CONFIG[section];
 }
 
-/**
- * Get the complete sales config
- */
 export function getSalesConfig(): SalesPageConfig {
   return SALES_CONFIG;
 }
 
-/**
- * Calculate total bonus value
- */
 export function getTotalBonusValue(): number {
   return SALES_CONFIG.bonus.bonuses.reduce((total, bonus) => {
     const value = bonus.value ? parseInt(bonus.value.replace(/\D/g, ''), 10) : 0;
@@ -923,9 +842,6 @@ export function getTotalBonusValue(): number {
   }, 0);
 }
 
-/**
- * Format price for display
- */
 export function formatPrice(price: number): string {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -935,9 +851,6 @@ export function formatPrice(price: number): string {
   }).format(price);
 }
 
-/**
- * Get days until deadline
- */
 export function getDaysUntilDeadline(): number | null {
   if (!SALES_CONFIG.urgency.deadline) return null;
   const deadline = new Date(SALES_CONFIG.urgency.deadline);

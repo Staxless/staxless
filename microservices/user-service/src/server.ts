@@ -1,9 +1,3 @@
-/**
- * @file server.ts
- * @description Node.js server for user management with non-blocking Kafka initialization.
- * @module server
- */
-
 import cors from 'cors';
 import dotenv from 'dotenv';
 import express from 'express';
@@ -12,7 +6,6 @@ import { startUserConsumer } from './consumers/index.js';
 import healthCheckRoutes from './routes/health-router.js';
 import userRoutes from './routes/user-routes.js';
 
-// Load environment variables
 dotenv.config({ path: './secrets/.env' });
 
 const app = express();
@@ -26,26 +19,20 @@ app.use(
   })
 );
 
-// Routes
 app.use('/', healthCheckRoutes);
 app.use('/', userRoutes);
 
-/**
- * Initialize Kafka consumer in background (non-blocking)
- * IMPORTANT: Only call this AFTER database is connected
- */
 async function initializeKafka() {
   const KAFKA_ENABLED = process.env.KAFKA_ENABLED !== 'false';
   const MAX_RETRIES = 5;
-  const RETRY_DELAY = 5000; // 5 seconds
-  const INITIAL_DELAY = 2000; // Wait 2 seconds before first attempt
+  const RETRY_DELAY = 5000;
+  const INITIAL_DELAY = 2000;
 
   if (!KAFKA_ENABLED) {
     console.log('Kafka is disabled via KAFKA_ENABLED env var');
     return;
   }
 
-  // Give database time to fully initialize
   console.log(
     `Waiting ${INITIAL_DELAY / 1000}s before starting Kafka consumer...`
   );
@@ -80,23 +67,16 @@ async function initializeKafka() {
   }
 }
 
-/**
- * Initialize services and start server
- */
 async function startServer() {
   try {
-    // 1. Initialize database first (critical)
     console.log('Connecting to database...');
     await initializeDatabase();
     console.log('✅ Database connected');
 
-    // 2. Start Express server immediately
     app.listen(PORT, () => {
       console.log(`✅ Server running on port ${PORT}`);
     });
 
-    // 3. Initialize Kafka in background (non-blocking)
-    // Don't await - let it run in parallel
     initializeKafka().catch((error) => {
       console.error('Kafka initialization error:', error);
     });
@@ -106,7 +86,6 @@ async function startServer() {
   }
 }
 
-// Graceful shutdown
 process.on('SIGTERM', async () => {
   console.log('SIGTERM received, shutting down gracefully...');
   process.exit(0);

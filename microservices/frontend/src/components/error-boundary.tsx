@@ -15,10 +15,6 @@ interface ErrorBoundaryState {
   error?: Error;
 }
 
-/**
- * Error boundary component to catch React errors
- * Displays a user-friendly error message and provides a way to recover
- */
 export class ErrorBoundary extends React.Component<
   ErrorBoundaryProps,
   ErrorBoundaryState

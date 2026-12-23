@@ -1,11 +1,3 @@
-/**
- * @file Error Handling Utilities
- * @description Centralized error handling utilities for the application
- */
-
-/**
- * Custom application error class
- */
 export class AppError extends Error {
   constructor(
     message: string,
@@ -18,30 +10,18 @@ export class AppError extends Error {
   }
 }
 
-/**
- * Result type for server actions
- */
 export type ActionResult<T> =
   | { success: true; data: T }
   | { success: false; error: string };
 
-/**
- * Helper to create a success result
- */
 export function success<T>(data: T): ActionResult<T> {
   return { success: true, data };
 }
 
-/**
- * Helper to create a failure result
- */
 export function failure<T>(error: string): ActionResult<T> {
   return { success: false, error };
 }
 
-/**
- * Safe fetch wrapper with better error handling
- */
 export async function safeFetch<T>(
   url: string,
   options?: RequestInit
@@ -74,9 +54,6 @@ export async function safeFetch<T>(
   }
 }
 
-/**
- * Get user-friendly error message
- */
 export function getUserMessage(error: unknown): string {
   if (error instanceof AppError) {
     if (error.statusCode === 401) {
@@ -101,9 +78,6 @@ export function getUserMessage(error: unknown): string {
   return 'An unexpected error occurred. Please try again.';
 }
 
-/**
- * Log error with context
- */
 export function logError(
   error: unknown,
   context?: Record<string, unknown>

@@ -1,8 +1,3 @@
-/**
- * @file app/actions/createCheckoutSession.ts
- * @description Server action for creating a Stripe checkout session
- */
-
 'use server';
 
 import { headers } from 'next/headers';
@@ -17,18 +12,12 @@ import { getApiGatewayUrl } from '@/lib/api-config';
 
 interface User {
   id: string;
-  // Add other user properties as needed
 }
 
 interface CheckoutResponse {
   url: string;
 }
 
-/**
- * Creates a checkout session with Stripe
- * @param {string} productId - The ID of the product to checkout
- * @returns {Promise<ActionResult<CheckoutResponse>>} The checkout session result
- */
 export async function createCheckoutSession(
   productId: string
 ): Promise<ActionResult<CheckoutResponse>> {

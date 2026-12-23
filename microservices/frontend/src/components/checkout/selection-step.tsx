@@ -33,7 +33,6 @@ export default function SelectionStep() {
         const result = await getProducts();
         if (result.success) {
           setProducts(result.data);
-          // Default to second plan (most popular) if available
           if (result.data.length > 1) {
             setSelectedPlan(result.data[1]);
           } else if (result.data.length > 0) {
@@ -137,7 +136,6 @@ export default function SelectionStep() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      {/* Header */}
       <div className="mb-8 flex items-center justify-between">
         <h1 className="font-bold text-2xl" style={{ color: colors.textPrimary }}>
           Complete your subscription
@@ -153,7 +151,6 @@ export default function SelectionStep() {
       </div>
 
       <div className="grid gap-8 lg:grid-cols-5">
-        {/* Plan Selection - Left Side */}
         <div className="lg:col-span-3 space-y-4">
           {products.map((plan, index) => {
             const planPrice = getPlanPrice(plan);
@@ -174,7 +171,6 @@ export default function SelectionStep() {
                 <CardContent className="p-6">
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-4">
-                      {/* Radio indicator */}
                       <div
                         className="mt-1 h-5 w-5 rounded-full border-2 flex items-center justify-center flex-shrink-0"
                         style={{
@@ -217,7 +213,6 @@ export default function SelectionStep() {
                           {plan.description}
                         </p>
 
-                        {/* Features */}
                         <ul className="mt-4 grid gap-2 sm:grid-cols-2">
                           {plan.features?.slice(0, 4).map((feature, idx) => (
                             <li key={idx} className="flex items-center gap-2">
@@ -234,7 +229,6 @@ export default function SelectionStep() {
                       </div>
                     </div>
 
-                    {/* Price */}
                     <div className="text-right flex-shrink-0">
                       <div className="font-bold text-2xl" style={{ color: colors.textPrimary }}>
                         {formatPrice(planPrice.amount, planPrice.currency)}
@@ -250,7 +244,6 @@ export default function SelectionStep() {
           })}
         </div>
 
-        {/* Order Summary - Right Side */}
         <div className="lg:col-span-2">
           <Card
             className="sticky top-24 border"
@@ -334,7 +327,6 @@ export default function SelectionStep() {
                 )}
               </Button>
 
-              {/* Trust Elements */}
               <div className="mt-4 space-y-2">
                 <div className="flex items-center justify-center gap-2 text-xs" style={{ color: colors.textMuted }}>
                   <Lock className="h-3 w-3" />

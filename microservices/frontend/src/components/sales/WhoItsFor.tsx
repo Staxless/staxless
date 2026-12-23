@@ -15,7 +15,6 @@ export default function WhoItsFor() {
       style={{ backgroundColor: colors.background }}
     >
       <div className="container mx-auto px-4">
-        {/* Section Header */}
         <div className="max-w-3xl mx-auto text-center mb-12">
           <div className="inline-flex items-center gap-2 mb-4">
             <Target className="w-5 h-5" style={{ color: colors.accent }} />
@@ -40,9 +39,7 @@ export default function WhoItsFor() {
           </p>
         </div>
 
-        {/* Two Columns */}
         <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-8">
-          {/* Right For */}
           <div
             className="p-6 rounded-xl"
             style={{
@@ -75,7 +72,6 @@ export default function WhoItsFor() {
             </ul>
           </div>
 
-          {/* Not Right For */}
           <div
             className="p-6 rounded-xl"
             style={{

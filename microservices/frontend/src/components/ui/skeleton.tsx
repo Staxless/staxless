@@ -34,7 +34,6 @@ export function Skeleton({
   );
 }
 
-// Text line skeleton - mimics text
 export function SkeletonText({
   lines = 3,
   className,
@@ -55,7 +54,6 @@ export function SkeletonText({
   );
 }
 
-// Circle skeleton - for avatars
 export function SkeletonCircle({
   size = '40px',
   className,

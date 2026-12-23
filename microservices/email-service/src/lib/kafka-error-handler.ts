@@ -1,4 +1,3 @@
-// src/lib/kafka-error-handler.ts
 import { KafkaMessage, Producer } from 'kafkajs';
 import { createProducer } from '../config/kafka-client.js';
 

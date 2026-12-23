@@ -18,7 +18,6 @@ function StaxlessLogo({ size = 20 }: StaxlessLogoProps) {
       height={size}
       style={
         {
-          // Define CSS variables for group-hover to avoid Tailwind limitations
           '--brand-primary': BRAND_CONFIG.brand.colors.primary,
           '--brand-background': BRAND_CONFIG.brand.colors.background,
         } as React.CSSProperties

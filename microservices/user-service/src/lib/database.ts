@@ -1,8 +1,3 @@
-/**
- * @file database.ts
- * @description Base database interface and types for database operations
- */
-
 export interface DatabaseConnectionParams {
   uri: string;
   dbName: string;
@@ -15,11 +10,8 @@ export interface QueryParams<T> {
   options?: Record<string, any>;
 }
 
-/**
- * Base abstract class for database implementations
- */
 export abstract class BaseDatabase {
-  protected client: any; // Will be MongoClient in MongoDatabase
+  protected client: any;
   protected params: DatabaseConnectionParams;
 
   constructor(params: DatabaseConnectionParams) {
@@ -34,9 +26,6 @@ export abstract class BaseDatabase {
   abstract update<T>(params: QueryParams<T>): Promise<void>;
   abstract delete<T>(params: QueryParams<T>): Promise<void>;
 
-  /**
-   * Validates parameters for insertOne operation
-   */
   protected validateInsertOneParams<T>(params: QueryParams<T>): void {
     if (!params.data) {
       throw new Error('Data is required for insertOne operation');
@@ -46,9 +35,6 @@ export abstract class BaseDatabase {
     }
   }
 
-  /**
-   * Validates parameters for update operation
-   */
   protected validateUpdateParams<T>(params: QueryParams<T>): void {
     if (!params.data) {
       throw new Error('Data is required for update operation');
@@ -61,9 +47,6 @@ export abstract class BaseDatabase {
     }
   }
 
-  /**
-   * Validates parameters for delete operation
-   */
   protected validateDeleteParams<T>(params: QueryParams<T>): void {
     if (!params.filter) {
       throw new Error('Filter is required for delete operation');

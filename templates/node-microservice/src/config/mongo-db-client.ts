@@ -1,8 +1,3 @@
-/**
- * @file mongo-db-client.ts
- * @description MongoDB-specific database client implementation
- */
-
 import type { Document, MatchKeysAndValues } from 'mongodb';
 import { type Db, MongoClient } from 'mongodb';
 import {
@@ -11,11 +6,6 @@ import {
   type QueryParams,
 } from '../lib/database.js';
 
-/**
- * MongoDB-specific database implementation
- * @class MongoDatabase
- * @extends BaseDatabase
- */
 export class MongoDatabase extends BaseDatabase {
   client: MongoClient;
   params!: DatabaseConnectionParams;
@@ -29,9 +19,6 @@ export class MongoDatabase extends BaseDatabase {
     this.client = new MongoClient(params.uri);
   }
 
-  /**
-   * Connects to the MongoDB database
-   */
   async connect(): Promise<void> {
     if (this.isConnected) {
       return;
@@ -58,9 +45,6 @@ export class MongoDatabase extends BaseDatabase {
     }
   }
 
-  /**
-   * Disconnects from the MongoDB database
-   */
   async disconnect(): Promise<void> {
     if (!this.isConnected) {
       return;
@@ -77,9 +61,6 @@ export class MongoDatabase extends BaseDatabase {
     }
   }
 
-  /**
-   * Retrieves the MongoDB database instance
-   */
   async getClient(): Promise<Db> {
     if (this.isConnected && this.db) {
       return this.db;
@@ -101,9 +82,6 @@ export class MongoDatabase extends BaseDatabase {
     return this.db;
   }
 
-  /**
-   * Executes a find query on a MongoDB collection
-   */
   async find<T>(params: QueryParams<T>): Promise<T[]> {
     const db = await this.getClient();
     const collection = db.collection(params.collection);
@@ -116,9 +94,6 @@ export class MongoDatabase extends BaseDatabase {
     }
   }
 
-  /**
-   * Inserts a single document into a MongoDB collection
-   */
   async insertOne<T>(params: QueryParams<T>): Promise<void> {
     this.validateInsertOneParams(params);
     const db = await this.getClient();
@@ -135,9 +110,6 @@ export class MongoDatabase extends BaseDatabase {
     }
   }
 
-  /**
-   * Updates documents in a MongoDB collection
-   */
   async update<T>(params: QueryParams<T>): Promise<void> {
     this.validateUpdateParams(params);
     const db = await this.getClient();
@@ -160,9 +132,6 @@ export class MongoDatabase extends BaseDatabase {
     }
   }
 
-  /**
-   * Deletes documents from a MongoDB collection
-   */
   async delete<T>(params: QueryParams<T>): Promise<void> {
     this.validateDeleteParams(params);
     const db = await this.getClient();
@@ -182,9 +151,6 @@ export class MongoDatabase extends BaseDatabase {
   }
 }
 
-/**
- * Creates a MongoDB database instance
- */
 export function createMongoDatabase(
   params: DatabaseConnectionParams
 ): MongoDatabase {

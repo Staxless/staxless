@@ -1,8 +1,3 @@
-/**
- * @file session-model.ts
- * @description Manages the MongoDB session collection operations using the shared database service.
- */
-
 import type { Collection, InsertOneResult, UpdateResult } from 'mongodb';
 import { database } from '../config/db-config.js';
 
@@ -26,18 +21,13 @@ const sessionSchemaValidator = {
   },
 };
 
-// Static reference to the initialized collection
 let collection: Collection<SessionSchema> | undefined;
 
-/**
- * Initializes the session collection with schema validation.
- * @returns {Promise<Collection<SessionSchema>>} The session collection.
- */
 export const initializeCollection = async (): Promise<
   Collection<SessionSchema>
 > => {
   try {
-    const db = database.getClient(); // Triggers connect() if not connected
+    const db = database.getClient();
     const collections = await db.listCollections({ name: 'session' }).toArray();
     if (collections.length === 0) {
       await db.createCollection('session', {
@@ -59,19 +49,19 @@ export const Session = {
   async create(
     sessionData: SessionSchema
   ): Promise<InsertOneResult<SessionSchema>> {
-    const coll = await initializeCollection(); // Lazy initialization
+    const coll = await initializeCollection();
     sessionData.createdAt ??= new Date();
     sessionData.lastAccessed ??= new Date();
     return await coll.insertOne(sessionData);
   },
 
   async findById(sessionId: string): Promise<SessionSchema | null> {
-    const coll = await initializeCollection(); // Lazy initialization
+    const coll = await initializeCollection();
     return await coll.findOne({ _id: sessionId });
   },
 
   async updateLastAccessed(sessionId: string): Promise<UpdateResult> {
-    const coll = await initializeCollection(); // Lazy initialization
+    const coll = await initializeCollection();
     return await coll.updateOne(
       { _id: sessionId },
       { $set: { lastAccessed: new Date() } }

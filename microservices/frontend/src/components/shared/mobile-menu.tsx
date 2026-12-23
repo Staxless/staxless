@@ -1,8 +1,3 @@
-/**
- * @file Mobile Menu Component
- * @description Mobile navigation menu with slide-out sheet
- */
-
 'use client';
 
 import { Menu } from 'lucide-react';
@@ -54,7 +49,6 @@ export default function MobileMenu({ navItems, user }: MobileMenuProps) {
           borderLeft: `1px solid ${BRAND_CONFIG.brand.colors.border}`,
         }}
       >
-        {/* Header with Logo */}
         <div className="mb-8 flex items-center justify-between">
           <Link
             className="flex items-center space-x-2"
@@ -71,7 +65,6 @@ export default function MobileMenu({ navItems, user }: MobileMenuProps) {
           </Link>
         </div>
 
-        {/* Navigation Links */}
         <nav className="space-y-4">
           {navItems.map((item) => (
             <Link
@@ -94,14 +87,12 @@ export default function MobileMenu({ navItems, user }: MobileMenuProps) {
           ))}
         </nav>
 
-        {/* User Section */}
         <div 
           className="mt-8 border-t pt-8"
           style={{ borderColor: BRAND_CONFIG.brand.colors.border }}
         >
           {user ? (
             <div className="space-y-4">
-              {/* User Info */}
               <div className="flex items-center space-x-3">
                 <div 
                   className="flex h-10 w-10 items-center justify-center rounded-full font-medium text-white"
@@ -127,7 +118,6 @@ export default function MobileMenu({ navItems, user }: MobileMenuProps) {
                 </div>
               </div>
 
-              {/* Action Links */}
               <div className="space-y-2">
                 <Link href="/dashboard" onClick={() => setIsOpen(false)}>
                   <Button 

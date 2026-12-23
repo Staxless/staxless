@@ -78,7 +78,6 @@ export default function FAQ() {
       style={{ backgroundColor: colors.backgroundSecondary }}
     >
       <div className="container mx-auto px-4">
-        {/* Section Header */}
         <div className="max-w-3xl mx-auto text-center mb-12">
           <div className="inline-flex items-center gap-2 mb-4">
             <HelpCircle className="w-5 h-5" style={{ color: colors.accent }} />
@@ -103,7 +102,6 @@ export default function FAQ() {
           </p>
         </div>
 
-        {/* FAQ Accordion */}
         <div className="max-w-3xl mx-auto space-y-3">
           {faq.questions.map((item, index) => (
             <FAQAccordionItem
@@ -115,7 +113,6 @@ export default function FAQ() {
           ))}
         </div>
 
-        {/* Contact Section */}
         <div className="max-w-xl mx-auto mt-12">
           <div
             className="p-6 rounded-xl text-center"

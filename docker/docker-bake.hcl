@@ -1,8 +1,3 @@
-# docker-bake.hcl
-# ──────────────────────────────────────────────────────────────────────────────
-# Global variables (overridable via environment iables)
-# ──────────────────────────────────────────────────────────────────────────────
-
 variable "REGISTRY" {
   default     = "ghcr.io/staxless/staxless"
   description = "Container registry prefix (without trailing slash)"
@@ -18,35 +13,17 @@ variable "PLATFORMS" {
   description = "Target platforms to build for"
 }
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Default group — what gets built when running: docker buildx bake
-# ──────────────────────────────────────────────────────────────────────────────
-
 group "default" {
   targets = [
-    // "frontend",
-    // "auth-service",
-    // "user-service",
-    // "stripe-service",
     "email-service",
-    // "kong-api-gateway"
   ]
 }
-
-# ──────────────────────────────────────────────────────────────────────────────
-# Shared base for Node.js services (inherits reduce repetition)
-# ──────────────────────────────────────────────────────────────────────────────
 
 target "node-base" {
   dockerfile = "../../docker/dockerfiles/node-service.Dockerfile"
   target     = "prod"
   platforms  = PLATFORMS
-  # No tags here → each service defines its own
 }
-
-# ──────────────────────────────────────────────────────────────────────────────
-# Individual targets
-# ──────────────────────────────────────────────────────────────────────────────
 
 target "frontend" {
   context    = "../microservices/frontend/"

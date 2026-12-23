@@ -12,7 +12,6 @@ export default function Transformation() {
     <section className="py-20" style={{ backgroundColor: colors.background }}>
       <div className="container mx-auto px-4">
         <div className="max-w-4xl mx-auto">
-          {/* Section Header */}
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 mb-4">
               <Sparkles className="w-5 h-5" style={{ color: colors.accent }} />
@@ -37,7 +36,6 @@ export default function Transformation() {
             </p>
           </div>
 
-          {/* Champagne Moments */}
           <div className="grid md:grid-cols-2 gap-6 mb-12">
             <div className="space-y-4">
               <h3
@@ -95,7 +93,6 @@ export default function Transformation() {
             </div>
           </div>
 
-          {/* Closing Statement */}
           <div
             className="text-center p-8 rounded-2xl"
             style={{

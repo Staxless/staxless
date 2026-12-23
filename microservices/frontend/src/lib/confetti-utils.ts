@@ -1,4 +1,3 @@
-// Confetti utility functions
 export interface ConfettiOptions {
   particleCount?: number;
   spread?: number;
@@ -14,7 +13,6 @@ export interface ConfettiOptions {
 }
 
 export function createConfetti(options: ConfettiOptions = {}) {
-  // Check if confetti library is available
   if (typeof window === 'undefined' || !window.confetti) {
     return Promise.resolve();
   }
@@ -50,7 +48,6 @@ export function celebrationConfetti() {
 
     const particleCount = 50 * (timeLeft / duration);
 
-    // Left side
     createConfetti({
       ...defaults,
       particleCount,
@@ -58,7 +55,6 @@ export function celebrationConfetti() {
       colors: ['#000000', '#333333', '#666666'],
     });
 
-    // Right side
     createConfetti({
       ...defaults,
       particleCount,
@@ -68,7 +64,6 @@ export function celebrationConfetti() {
   }, 250);
 }
 
-// Storage keys for tracking confetti state
 export const CONFETTI_STORAGE_KEY = 'cosmicsaas_confetti_shown';
 export const CHECKOUT_SUCCESS_KEY = 'cosmicsaas_checkout_success';
 
@@ -103,7 +98,6 @@ export function resetConfettiState() {
   }
 }
 
-// Global confetti type declaration
 declare global {
   interface Window {
     confetti: (options: Record<string, unknown>) => Promise<void>;

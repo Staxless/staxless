@@ -15,7 +15,6 @@ function CaseStudyCard({ study }: { study: CaseStudy }) {
         border: `1px solid ${colors.border}`,
       }}
     >
-      {/* Header with Avatar */}
       <div
         className="p-6 pb-4"
         style={{
@@ -23,7 +22,6 @@ function CaseStudyCard({ study }: { study: CaseStudy }) {
         }}
       >
         <div className="flex items-center gap-4">
-          {/* Avatar Placeholder */}
           <div
             className="w-16 h-16 rounded-full flex items-center justify-center flex-shrink-0"
             style={{
@@ -56,10 +54,8 @@ function CaseStudyCard({ study }: { study: CaseStudy }) {
         </div>
       </div>
 
-      {/* Before & After */}
       <div className="p-6 pt-4">
         <div className="grid md:grid-cols-2 gap-4 mb-6">
-          {/* Before */}
           <div
             className="p-4 rounded-lg"
             style={{
@@ -81,7 +77,6 @@ function CaseStudyCard({ study }: { study: CaseStudy }) {
             </p>
           </div>
 
-          {/* After */}
           <div
             className="p-4 rounded-lg"
             style={{
@@ -104,7 +99,6 @@ function CaseStudyCard({ study }: { study: CaseStudy }) {
           </div>
         </div>
 
-        {/* Testimonial */}
         <div className="mb-6">
           <Quote
             className="w-6 h-6 mb-2 opacity-30"
@@ -118,7 +112,6 @@ function CaseStudyCard({ study }: { study: CaseStudy }) {
           </p>
         </div>
 
-        {/* Results */}
         <div className="space-y-2">
           {study.results.map((result, i) => (
             <div
@@ -156,7 +149,6 @@ export default function CaseStudies() {
       style={{ backgroundColor: colors.background }}
     >
       <div className="container mx-auto px-4">
-        {/* Section Header */}
         <div className="max-w-3xl mx-auto text-center mb-12">
           <h2
             className="text-3xl md:text-4xl font-bold mb-4"
@@ -172,7 +164,6 @@ export default function CaseStudies() {
           </p>
         </div>
 
-        {/* Case Studies Grid */}
         <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-6">
           {caseStudies.studies.map((study, index) => (
             <CaseStudyCard key={index} study={study} />

@@ -15,7 +15,6 @@ export default function HeroHook() {
       className="relative min-h-[90vh] flex items-center"
       style={{ backgroundColor: colors.background }}
     >
-      {/* Background gradient */}
       <div
         className="absolute inset-0 opacity-30"
         style={{
@@ -25,7 +24,6 @@ export default function HeroHook() {
 
       <div className="container mx-auto px-4 py-20 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
-          {/* Main Headline */}
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
             <span style={{ color: colors.textPrimary }}>{hero.headline} </span>
             {hero.headlineHighlight && (
@@ -42,7 +40,6 @@ export default function HeroHook() {
             )}
           </h1>
 
-          {/* Subheadline */}
           <p
             className="text-lg md:text-xl mb-10 max-w-2xl mx-auto leading-relaxed"
             style={{ color: colors.textSecondary }}
@@ -50,7 +47,6 @@ export default function HeroHook() {
             {hero.subheadline}
           </p>
 
-          {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Link href={hero.ctaUrl}>
               <Button
@@ -85,7 +81,6 @@ export default function HeroHook() {
             )}
           </div>
 
-          {/* Trust indicators */}
           <div className="mt-12 flex flex-wrap justify-center gap-6 items-center">
             <div className="flex items-center gap-2">
               <div className="flex -space-x-2">
@@ -133,7 +128,6 @@ export default function HeroHook() {
         </div>
       </div>
 
-      {/* Scroll indicator */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
         <div
           className="w-6 h-10 rounded-full border-2 flex items-start justify-center p-2"

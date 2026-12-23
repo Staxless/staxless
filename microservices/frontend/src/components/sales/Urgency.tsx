@@ -11,7 +11,6 @@ export default function Urgency() {
   const urgency = getSalesSection('urgency');
   const daysLeft = getDaysUntilDeadline();
 
-  // Don't render if no urgency type
   if (urgency.type === 'none') return null;
 
   return (
@@ -25,7 +24,6 @@ export default function Urgency() {
     >
       <div className="container mx-auto px-4">
         <div className="max-w-3xl mx-auto text-center">
-          {/* Icon */}
           <div
             className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6"
             style={{ backgroundColor: `${colors.warning}20` }}
@@ -37,7 +35,6 @@ export default function Urgency() {
             )}
           </div>
 
-          {/* Headline */}
           <h2
             className="text-2xl md:text-3xl font-bold mb-4"
             style={{ color: colors.textPrimary }}
@@ -45,7 +42,6 @@ export default function Urgency() {
             {urgency.headline}
           </h2>
 
-          {/* Description */}
           <p
             className="text-lg mb-6"
             style={{ color: colors.textSecondary }}
@@ -53,7 +49,6 @@ export default function Urgency() {
             {urgency.description}
           </p>
 
-          {/* Countdown or Spots */}
           {urgency.type === 'limited-time' && daysLeft !== null && daysLeft > 0 && (
             <div className="flex justify-center gap-4 mb-6">
               <div
@@ -94,7 +89,6 @@ export default function Urgency() {
             </div>
           )}
 
-          {/* CTA */}
           {urgency.ctaText && (
             <Link href="#pricing">
               <Button

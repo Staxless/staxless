@@ -1,7 +1,3 @@
-/**
- * @file app/actions/getProducts.ts
- * @description Server action for fetching and sorting products from the Stripe service
- */
 'use server';
 
 import {
@@ -30,7 +26,7 @@ export interface Product {
   default_price: Price;
   images: string[];
   features?: string[];
-  isRecurring: boolean; // Added to indicate recurring or one-time payment
+  isRecurring: boolean;
 }
 
 export const getProducts = async (): Promise<ActionResult<Product[]>> => {
@@ -49,15 +45,12 @@ export const getProducts = async (): Promise<ActionResult<Product[]>> => {
       return failure('Invalid response format: products data is not an array');
     }
 
-    // Map products to include isRecurring property
     const processedProducts = products.map((product) => ({
       ...product,
       isRecurring: !!product.default_price.recurring,
     }));
 
-    // Sort products: recurring first, then by price (ascending)
     processedProducts.sort((a, b) => {
-      // Prioritize recurring payments
       if (a.isRecurring && !b.isRecurring) {
         return -1;
       }
@@ -65,7 +58,6 @@ export const getProducts = async (): Promise<ActionResult<Product[]>> => {
         return 1;
       }
 
-      // If both have same payment type, sort by price
       const priceA = a.default_price?.unit_amount ?? 0;
       const priceB = b.default_price?.unit_amount ?? 0;
       return priceA - priceB;

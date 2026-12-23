@@ -1,6 +1,3 @@
--- Custom Kong RBAC Authentication Plugin
--- Enforces role-based access control by validating sessions with the auth service
-
 local http = require "resty.http"
 local cjson = require "cjson"
 local kong = kong

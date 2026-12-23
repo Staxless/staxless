@@ -3,14 +3,8 @@ import { User } from '../models/user-model.js';
 
 const router: Router = express.Router();
 
-/**
- * GET /user/settings
- * Returns user settings including account info and subscription details.
- * Requires authenticated user (x-user-info header from Kong RBAC plugin).
- */
 router.get('/user/settings', async (req: Request, res: Response): Promise<void> => {
   try {
-    // Get user info from Kong RBAC plugin header
     const userInfoHeader = req.headers['x-user-info'];
 
     if (!userInfoHeader) {
@@ -35,7 +29,6 @@ router.get('/user/settings', async (req: Request, res: Response): Promise<void> 
       return;
     }
 
-    // Return sanitized user settings
     res.json({
       id: user._id,
       firstname: user.firstname || '',

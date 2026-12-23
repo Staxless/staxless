@@ -14,6 +14,5 @@ export default function sitemap() {
       url: `${BRAND_CONFIG.company.website}/blog`,
       lastModified: new Date(),
     },
-    // Add more URLs as needed
   ];
 }

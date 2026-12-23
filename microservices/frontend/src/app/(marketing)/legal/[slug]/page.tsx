@@ -63,7 +63,6 @@ export default function PolicyPage() {
 
       <div className="pt-20">
         <div className="container mx-auto max-w-4xl px-4 py-12">
-          {/* Breadcrumb */}
           <div className="mb-8 flex items-center space-x-2">
             <Link
               className="flex items-center space-x-1 hover:underline"
@@ -81,7 +80,6 @@ export default function PolicyPage() {
             </span>
           </div>
 
-          {/* Header */}
           <div className="mb-8">
             <div className="mb-4 flex items-center space-x-3">
               <div
@@ -119,7 +117,6 @@ export default function PolicyPage() {
             </div>
           </div>
 
-          {/* Content */}
           <Card
             className="border"
             style={{
@@ -194,7 +191,6 @@ export default function PolicyPage() {
             </CardContent>
           </Card>
 
-          {/* Contact Information */}
           <Card
             className="mt-8 border"
             style={{

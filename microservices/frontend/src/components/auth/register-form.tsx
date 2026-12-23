@@ -39,7 +39,6 @@ export function RegisterForm() {
   const isMagicLinkEnabled = providers.magicLink?.enabled ?? false;
   const hasOAuthProviders = providers.oauth && providers.oauth.length > 0;
 
-  // Generate CSRF token
   const csrfToken = crypto.randomUUID();
 
   useEffect(() => {
@@ -72,23 +71,14 @@ export function RegisterForm() {
     }
   }, [searchParams]);
 
-  /**
-   * Handle redirection to OAuth provider
-   * @param url - The URL to redirect to
-   */
   const handleOAuthRedirect = (url: string) => {
     setIsRedirecting(true);
     if (url === 'https://localhost:3000/session') {
-      // No redirect needed for local session
     } else {
       router.push(url);
     }
   };
 
-  /**
-   * Handle input change
-   * @param e - The input change event
-   */
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prevData) => ({
@@ -97,24 +87,16 @@ export function RegisterForm() {
     }));
   };
 
-  /**
-   * Handle magic link submission
-   * @param e - The form event
-   */
   const handleMagicLinkSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    // Trim whitespace from inputs
     const firstName = formData.firstName.trim();
     const lastName = formData.lastName.trim();
     const email = formData.email.trim().toLowerCase();
 
-    // Name validation regex (letters, spaces, hyphens, apostrophes)
     const nameRegex = /^[a-zA-Z\s'-]+$/;
-    // Email validation regex
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    // Validate first name
     if (!firstName || firstName.length < 2) {
       toast({
         title: 'Invalid name',
@@ -142,7 +124,6 @@ export function RegisterForm() {
       return;
     }
 
-    // Validate last name
     if (!lastName || lastName.length < 2) {
       toast({
         title: 'Invalid name',
@@ -170,7 +151,6 @@ export function RegisterForm() {
       return;
     }
 
-    // Validate email
     if (!email || !emailRegex.test(email)) {
       toast({
         title: 'Invalid email',
@@ -189,7 +169,6 @@ export function RegisterForm() {
       return;
     }
 
-    // Update form data with sanitized values
     const sanitizedData = {
       ...formData,
       firstName,
@@ -209,7 +188,6 @@ export function RegisterForm() {
         body: JSON.stringify(sanitizedData),
       });
 
-      // Check if response is JSON
       const contentType = response.headers.get('content-type');
       if (!contentType || !contentType.includes('application/json')) {
         throw new Error('Server returned an unexpected response format');
@@ -218,7 +196,6 @@ export function RegisterForm() {
       const data = await response.json();
 
       if (response.ok) {
-        // Set CSRF token cookie
         if (window.cookieStore) {
           await window.cookieStore.set({
             name: 'csrf_token',
@@ -231,10 +208,8 @@ export function RegisterForm() {
           document.cookie = `csrf_token=${encodeURIComponent(csrfToken)}; path=/; max-age=900; samesite=lax; secure`;
         }
 
-        // Redirect to success page
         router.push(`/magic-link-sent?email=${encodeURIComponent(formData.email)}`);
       } else {
-        // API error
         toast({
           title: 'Error',
           description: data.error || 'Failed to send magic link',
@@ -243,7 +218,6 @@ export function RegisterForm() {
         setIsLoading(false);
       }
     } catch (error) {
-      // Network error or parse error
       logError(error, {
         action: 'magic-link-register',
         email: formData.email,
@@ -274,7 +248,6 @@ export function RegisterForm() {
     );
   }
 
-  // Show message if no auth methods are available
   if (!isMagicLinkEnabled && !hasOAuthProviders) {
     return (
       <div className="space-y-6">
@@ -304,7 +277,6 @@ export function RegisterForm() {
 
   return (
     <div className="space-y-6">
-      {/* URL Error Alert (from OAuth redirects) */}
       {urlError && (
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
@@ -313,7 +285,6 @@ export function RegisterForm() {
         </Alert>
       )}
 
-      {/* Magic Link Form - Only show if enabled */}
       {isMagicLinkEnabled && (
         <form className="space-y-4" onSubmit={handleMagicLinkSubmit}>
           <div className="grid grid-cols-2 gap-4">
@@ -487,7 +458,6 @@ export function RegisterForm() {
         </Alert>
       )}
 
-      {/* Divider - Only show if both magic link and OAuth are available */}
       {isMagicLinkEnabled && hasOAuthProviders && (
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
@@ -510,7 +480,6 @@ export function RegisterForm() {
         </div>
       )}
 
-      {/* OAuth Buttons - Only show if available */}
       {hasOAuthProviders && (
         <div className="space-y-3">
           {providers.oauth.map((provider) => (
@@ -524,7 +493,6 @@ export function RegisterForm() {
         </div>
       )}
 
-      {/* Redirect Message */}
       {isRedirecting && (
         <Alert
           className="border"
@@ -545,7 +513,6 @@ export function RegisterForm() {
         </Alert>
       )}
 
-      {/* Login Link */}
       <p
         className="text-center text-sm"
         style={{ color: BRAND_CONFIG.brand.colors.textMuted }}

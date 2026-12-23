@@ -1,7 +1,5 @@
-# Base image
 FROM node:18-alpine AS base
 
-# Dependencies stage
 FROM base AS deps
 RUN ["apk", "add", "--no-cache", "libc6-compat"]
 WORKDIR /app
@@ -13,14 +11,12 @@ WORKDIR /app
 COPY ["./", "./"]
 CMD ["npm", "run", "dev"]
 
-# Production dependencies stage
 FROM base AS prod-deps
 RUN ["apk", "add", "--no-cache", "libc6-compat", "curl"]
 WORKDIR /app
 COPY ["package.json", "package-lock.json*", "./"]
 RUN ["npm", "ci", "--production"]
 
-# Builder stage
 FROM base AS builder
 WORKDIR /app
 COPY --from=deps ["/app/node_modules", "./node_modules"]
@@ -28,7 +24,6 @@ COPY ["./", "./"]
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN ["npm", "run", "build"]
 
-# Production stage
 FROM base AS prod
 WORKDIR /app
 ENV NODE_ENV=production

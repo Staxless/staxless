@@ -1,6 +1,3 @@
-// File: /microservices/email-service/src/consumers/handlers/index.ts
-// Action: CREATE new file
-
 import type { KafkaMessage } from 'kafkajs';
 import handleSendMagicLink from './handle-send-magic-link.js';
 

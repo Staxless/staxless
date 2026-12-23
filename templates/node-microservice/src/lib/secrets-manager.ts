@@ -1,43 +1,25 @@
-/**
- * @file secrets-manager.ts
- * @description Secure secret loader for Docker secrets
- */
-
 import * as fs from 'fs';
 import * as path from 'path';
 
 const SECRETS_BASE_PATH = process.env.SECRETS_PATH ?? '/run/secrets';
-const MAX_SECRET_SIZE = 1024 * 16; // 16 KB
+const MAX_SECRET_SIZE = 1024 * 16;
 const log = console;
 
 interface LoadSecretOptions {
-  /** Allow dev/test mode - returns null so ?? chains continue */
   allowDev?: boolean;
-  /** Override mount point (for tests) */
   basePath?: string;
 }
 
-/**
- * Secure secret loader.
- *
- * - Production: reads `/run/secrets/<name>` and returns string | undefined
- * - Dev/Test: returns undefined (pass-through to env vars)
- *
- * @example
- * const key = loadSecret('api_key') ?? process.env.API_KEY ?? 'fallback';
- */
 export const loadSecret = (
   secretName: string,
   { allowDev = false, basePath = SECRETS_BASE_PATH }: LoadSecretOptions = {}
 ): string | null | undefined => {
   const isProd = process.env.NODE_ENV === 'production';
 
-  // Dev mode - pass through to env vars
   if (!isProd) {
     return undefined;
   }
 
-  // Input Sanitization (Production Only)
   if (typeof secretName !== 'string' || secretName.trim() === '') {
     log.warn(`[loadSecret] Invalid name: ${JSON.stringify(secretName)}`);
     return undefined;
@@ -55,7 +37,6 @@ export const loadSecret = (
     return undefined;
   }
 
-  // File Checks (Production Only)
   let stats: fs.Stats;
   try {
     fs.accessSync(secretPath, fs.constants.R_OK);
@@ -79,11 +60,10 @@ export const loadSecret = (
     return undefined;
   }
 
-  // Secure Read (Production Only)
   try {
     const buf = fs.readFileSync(secretPath);
     const secret = buf.toString('utf8').trim();
-    buf.fill(0); // zero memory
+    buf.fill(0);
 
     if (secret === '') {
       log.warn(`[loadSecret] Empty after trim: ${secretPath}`);

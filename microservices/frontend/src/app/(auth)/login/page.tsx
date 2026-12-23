@@ -22,7 +22,6 @@ export default function LoginPage() {
       style={{ backgroundColor: BRAND_CONFIG.brand.colors.background }}
     >
       <div className="w-full max-w-md">
-        {/* Logo and Brand */}
         <div className="mb-8 text-center">
           <Link
             className="mb-4 flex items-center justify-center space-x-2"
@@ -63,7 +62,6 @@ export default function LoginPage() {
           </CardContent>
         </Card>
 
-        {/* Footer Links */}
         <div className="mt-6 space-y-2 text-center">
           <Link
             className="text-sm hover:underline"

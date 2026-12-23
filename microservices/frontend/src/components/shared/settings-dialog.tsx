@@ -95,7 +95,6 @@ export function SettingsDialog({ children }: SettingsDialogProps) {
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="max-w-2xl p-0 overflow-hidden">
         <div className="flex min-h-[480px]">
-          {/* Sidebar */}
           <div
             className="w-48 p-4 flex-shrink-0"
             style={{ backgroundColor: colors.backgroundTertiary }}
@@ -125,7 +124,6 @@ export function SettingsDialog({ children }: SettingsDialogProps) {
             </nav>
           </div>
 
-          {/* Content */}
           <div className="flex-1 p-6 overflow-y-auto">
             {isLoading ? (
               <div className="flex items-center justify-center h-full">
@@ -138,7 +136,6 @@ export function SettingsDialog({ children }: SettingsDialogProps) {
               <div className="space-y-6">
                 {activeTab === 'account' && (
                   <>
-                    {/* Profile Section */}
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
                         <Avatar
@@ -191,7 +188,6 @@ export function SettingsDialog({ children }: SettingsDialogProps) {
 
                     <Separator style={{ backgroundColor: colors.border }} />
 
-                    {/* Subscription Section */}
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
                         <div
@@ -257,7 +253,6 @@ export function SettingsDialog({ children }: SettingsDialogProps) {
                       )}
                     </div>
 
-                    {/* Upgrade Banner - Only for free users */}
                     {!isPremium && (
                       <>
                         <Separator style={{ backgroundColor: colors.border }} />

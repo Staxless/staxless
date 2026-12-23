@@ -18,7 +18,6 @@ export default function Solution() {
     >
       <div className="container mx-auto px-4">
         <div className="max-w-4xl mx-auto text-center">
-          {/* Intro Label */}
           <div className="inline-flex items-center gap-2 mb-6">
             <Zap className="w-5 h-5" style={{ color: colors.accent }} />
             <span
@@ -29,7 +28,6 @@ export default function Solution() {
             </span>
           </div>
 
-          {/* Offer Name */}
           <h2
             className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4"
             style={{
@@ -42,7 +40,6 @@ export default function Solution() {
             {solution.offerName}
           </h2>
 
-          {/* Tagline */}
           <p
             className="text-xl md:text-2xl mb-12"
             style={{ color: colors.textSecondary }}
@@ -50,7 +47,6 @@ export default function Solution() {
             {solution.tagline}
           </p>
 
-          {/* Product Image Placeholder */}
           <div
             className="relative w-full max-w-2xl mx-auto mb-12 rounded-2xl overflow-hidden"
             style={{
@@ -68,7 +64,6 @@ export default function Solution() {
                 <p className="text-sm">Product Preview</p>
               </div>
             </div>
-            {/* Decorative elements */}
             <div
               className="absolute top-4 left-4 w-3 h-3 rounded-full"
               style={{ backgroundColor: colors.error }}
@@ -83,7 +78,6 @@ export default function Solution() {
             />
           </div>
 
-          {/* Key Benefits */}
           <div className="grid md:grid-cols-3 gap-6">
             {solution.keyBenefits.map((benefit, index) => (
               <div

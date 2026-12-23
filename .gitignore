@@ -1,8 +1,6 @@
-# Next.js
 **/.next/
 **/out/
 
-# Node.js
 **/node_modules/
 **/npm-debug.log
 **/yarn-error.log
@@ -10,17 +8,14 @@
 
 **/.pnpm-store/
 
-# Build outputs
 **/dist/
 **/build/
 
-# Environment files
 **/.env
 **/.env.local
 **/.env.*.local
 **/*.env
 
-# Terraform - CRITICAL
 .infrastructure/.terraform/
 .infrastructure/*.tfstate
 .infrastructure/*.tfstate.*
@@ -34,32 +29,25 @@
 .infrastructure/production.tfvars
 .infrastructure/test.tfvars
 
-# Security
 **/*.pem
 **/*.key
 
-# OS
 **/.DS_Store
 **/Thumbs.db
 
-# IDE
 **/.vscode/
 **/.idea/
 **/*.swp
 **/*.swo
 **/*~
 
-# Logs
 **/logs/
 **/*.log
 
-# Misc
 **/misc/
 
-# Docker
 **/docker-compose.override.yml
 
-# Whitelist
 !**/template.env
 !**/.env.example
 !**/production.tfvars.example

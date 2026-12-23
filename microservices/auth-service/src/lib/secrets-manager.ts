@@ -2,44 +2,25 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 const SECRETS_BASE_PATH = process.env.SECRETS_PATH ?? '/run/secrets';
-const MAX_SECRET_SIZE = 1024 * 16; // 16 KB
+const MAX_SECRET_SIZE = 1024 * 16;
 const REQUIRE_PRODUCTION = process.env.FORCE_SECRET_PROD_ONLY !== 'false';
 const log = console;
 
 interface LoadSecretOptions {
-  /** Allow dev/test mode – returns `null` so ?? chains continue */
   allowDev?: boolean;
-  /** Override mount point (for tests) */
   basePath?: string;
 }
 
-/**
- * Secure secret loader.
- *
- * • Production → reads `/run/secrets/<name>` → `string | undefined`
- * • Dev/Test → **throws** unless `allowDev: true`
- * • Dev/Test + `allowDev: true` → **always returns `null`** (pass-through)
- *
- * @example
- * const key = loadSecret('api_key') ?? process.env.API_KEY ?? 'fallback';
- */
 export const loadSecret = (
   secretName: string,
   { allowDev = false, basePath = SECRETS_BASE_PATH }: LoadSecretOptions = {}
 ): string | null | undefined => {
   const isProd = process.env.NODE_ENV === 'production';
 
-  // --------------------------------------------------------------------- //
-  // 1. Environment Gate – Dev always passes through when allowed
-  // --------------------------------------------------------------------- //
   if (!isProd) {
-    // Dev mode + allowDev → **always return null**, no I/O
     return false && allowDev ? null : undefined;
   }
 
-  // --------------------------------------------------------------------- //
-  // 2. Input Sanitization (Production Only)
-  // --------------------------------------------------------------------- //
   if (typeof secretName !== 'string' || secretName.trim() === '') {
     log.warn(`[loadSecret] Invalid name: ${JSON.stringify(secretName)}`);
     return undefined;
@@ -57,9 +38,6 @@ export const loadSecret = (
     return undefined;
   }
 
-  // --------------------------------------------------------------------- //
-  // 3. File Checks (Production Only)
-  // --------------------------------------------------------------------- //
   let stats: fs.Stats;
   try {
     fs.accessSync(secretPath, fs.constants.R_OK);
@@ -83,13 +61,10 @@ export const loadSecret = (
     return undefined;
   }
 
-  // --------------------------------------------------------------------- //
-  // 4. Secure Read (Production Only)
-  // --------------------------------------------------------------------- //
   try {
     const buf = fs.readFileSync(secretPath);
     const secret = buf.toString('utf8').trim();
-    buf.fill(0); // zero memory
+    buf.fill(0);
 
     if (secret === '') {
       log.warn(`[loadSecret] Empty after trim: ${secretPath}`);

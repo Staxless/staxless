@@ -27,7 +27,6 @@ export default function SalesFooter() {
       }}
     >
       <div className="container mx-auto px-4">
-        {/* Social Links */}
         {footer.socialMedia && footer.socialMedia.length > 0 && (
           <div className="flex items-center justify-center gap-4 mb-8">
             {footer.socialMedia.map((social, index) => {
@@ -52,7 +51,6 @@ export default function SalesFooter() {
           </div>
         )}
 
-        {/* Footer Links */}
         {footer.links && footer.links.length > 0 && (
           <div className="flex flex-wrap items-center justify-center gap-6 mb-8">
             {footer.links.map((link, index) => (
@@ -68,7 +66,6 @@ export default function SalesFooter() {
           </div>
         )}
 
-        {/* Copyright */}
         <p
           className="text-center text-sm"
           style={{ color: colors.textMuted }}
@@ -76,7 +73,6 @@ export default function SalesFooter() {
           {footer.copyright}
         </p>
 
-        {/* Trust Badges */}
         <div className="flex flex-wrap items-center justify-center gap-6 mt-6">
           <div className="flex items-center gap-2">
             <span className="text-xs" style={{ color: colors.textMuted }}>

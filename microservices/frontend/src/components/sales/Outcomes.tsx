@@ -12,7 +12,6 @@ export default function Outcomes() {
     <section className="py-20" style={{ backgroundColor: colors.backgroundSecondary }}>
       <div className="container mx-auto px-4">
         <div className="max-w-4xl mx-auto">
-          {/* Section Header */}
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 mb-4">
               <Target className="w-5 h-5" style={{ color: colors.accent }} />
@@ -37,7 +36,6 @@ export default function Outcomes() {
             </p>
           </div>
 
-          {/* Outcome Details */}
           <div className="grid md:grid-cols-2 gap-4 mb-12">
             {outcomes.outcomeDetails.map((detail, index) => (
               <div
@@ -64,7 +62,6 @@ export default function Outcomes() {
             ))}
           </div>
 
-          {/* Imagination Prompts */}
           <div
             className="p-8 rounded-2xl"
             style={{
@@ -102,7 +99,6 @@ export default function Outcomes() {
             </div>
           </div>
 
-          {/* Closing Statement */}
           <p
             className="text-lg text-center mt-8 font-medium"
             style={{ color: colors.textSecondary }}

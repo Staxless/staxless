@@ -1,13 +1,5 @@
-/**
- * @file middleware/error-handler.ts
- * @description Global error handling middleware for Express
- */
-
 import type { NextFunction, Request, Response } from 'express';
 
-/**
- * Custom error class with status code
- */
 export class HttpError extends Error {
   statusCode: number;
 
@@ -30,7 +22,6 @@ export const errorHandler = (
 ): void => {
   console.error('[Error Handler]', err.message);
 
-  // Log stack trace in development
   if (process.env.NODE_ENV !== 'production') {
     console.error(err.stack);
   }

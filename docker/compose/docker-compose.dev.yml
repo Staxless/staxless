@@ -11,7 +11,6 @@ networks:
 x-kong-config: &kong-env
   KONG_DATABASE: ${KONG_DATABASE:-off}
 
-# Define DATABASE_URI as an anchor
 x-common-environment: &common-environment
   DATABASE_URL: mongodb://mongodb-service:27017
   DATABASE_NAME: db

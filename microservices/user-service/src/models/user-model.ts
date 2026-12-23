@@ -1,7 +1,3 @@
-/**
- * @file user-model.ts
- * @description Manages the MongoDB user collection operations using the shared database service.
- */
 import {
   type Collection,
   type Db,
@@ -79,35 +75,25 @@ const userSchema = {
   },
 };
 
-// Cache the collection to avoid re-initialization on every call
 let cachedCollection: Collection<UserType> | null = null;
 let isInitializing = false;
 let initializationPromise: Promise<Collection<UserType>> | null = null;
 
-/**
- * Get or initialize the users collection
- * Only creates/modifies collection schema once
- */
 const getCollection = async (): Promise<Collection<UserType>> => {
-  // Return cached collection if available
   if (cachedCollection) {
     return cachedCollection;
   }
 
-  // If already initializing, wait for that to complete
   if (isInitializing && initializationPromise) {
     return await initializationPromise;
   }
 
-  // Start initialization
   isInitializing = true;
   initializationPromise = (async () => {
     try {
       const db: Db = await database.getClient();
       const collections = await db.listCollections({ name: 'users' }).toArray();
 
-      // Only create/modify collection if it doesn't exist
-      // This requires elevated permissions, so we skip it if collection exists
       if (collections.length === 0) {
         console.log('Creating users collection with schema validation...');
         try {
@@ -116,7 +102,6 @@ const getCollection = async (): Promise<Collection<UserType>> => {
           });
           console.log('✅ Users collection created with validation');
         } catch (createError: any) {
-          // If we don't have permission, just use the collection without validation
           if (
             createError.codeName === 'Unauthorized' ||
             createError.code === 13
@@ -129,7 +114,6 @@ const getCollection = async (): Promise<Collection<UserType>> => {
           }
         }
       } else {
-        // Collection exists - don't try to modify it (requires collMod permission)
         console.log(
           'Users collection already exists, skipping schema validation setup'
         );
