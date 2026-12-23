@@ -31,9 +31,8 @@ interface UserContextType {
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
-// Cache configuration
-const CACHE_TTL_MS = 30000; // 30 seconds - don't re-validate within this window
-const DEBOUNCE_MS = 100; // Debounce rapid calls
+const CACHE_TTL_MS = 30000;
+const DEBOUNCE_MS = 100;
 
 interface UserProviderProps {
   children: ReactNode;
@@ -44,40 +43,32 @@ export function UserProvider({ children, initialUser }: UserProviderProps) {
   const [user, setUser] = useState<User | null>(initialUser);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Cache tracking refs (don't trigger re-renders)
   const lastFetchTime = useRef<number>(0);
   const isFetching = useRef<boolean>(false);
   const debounceTimer = useRef<NodeJS.Timeout | null>(null);
 
-  // Clear user immediately (for logout)
   const clearUser = useCallback(() => {
     setUser(null);
-    lastFetchTime.current = 0; // Reset cache so next refresh will fetch
+    lastFetchTime.current = 0;
   }, []);
 
-  // Refresh user with caching and debouncing
   const refreshUser = useCallback(async () => {
     const now = Date.now();
 
-    // Skip if already fetching
     if (isFetching.current) {
       return;
     }
 
-    // Skip if cache is still valid
     if (lastFetchTime.current && now - lastFetchTime.current < CACHE_TTL_MS) {
       return;
     }
 
-    // Clear any pending debounce
     if (debounceTimer.current) {
       clearTimeout(debounceTimer.current);
     }
 
-    // Debounce the actual fetch
     return new Promise<void>((resolve) => {
       debounceTimer.current = setTimeout(async () => {
-        // Double-check we're not already fetching after debounce
         if (isFetching.current) {
           resolve();
           return;
@@ -101,7 +92,6 @@ export function UserProvider({ children, initialUser }: UserProviderProps) {
             setUser(null);
           }
         } catch {
-          // Keep current user state on error, but mark cache as stale
           lastFetchTime.current = 0;
         } finally {
           isFetching.current = false;
@@ -112,22 +102,17 @@ export function UserProvider({ children, initialUser }: UserProviderProps) {
     });
   }, []);
 
-  // Re-validate user on mount, but only if we have an initial user
-  // and the cache is stale
   useEffect(() => {
-    // If we have initial user from SSR, trust it initially
-    // and mark cache as fresh to avoid immediate re-fetch
     if (initialUser) {
       lastFetchTime.current = Date.now();
     }
 
-    // Cleanup debounce timer on unmount
     return () => {
       if (debounceTimer.current) {
         clearTimeout(debounceTimer.current);
       }
     };
-  }, []); // Only run on mount
+  }, []);
 
   return (
     <UserContext.Provider value={{ user, isLoading, refreshUser, clearUser }}>

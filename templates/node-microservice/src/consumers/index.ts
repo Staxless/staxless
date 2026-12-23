@@ -1,8 +1,3 @@
-/**
- * @file consumers/index.ts
- * @description Kafka consumer initialization for template-service
- */
-
 import { createConsumer } from '../config/kafka-client.js';
 import { templateEventRegistry } from './handlers/index.js';
 

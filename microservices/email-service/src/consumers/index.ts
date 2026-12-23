@@ -1,4 +1,3 @@
-// src/consumers/index.ts
 import { createConsumer } from '../config/kafka-client.js';
 import { sendToDLQ, sendToRetry } from '../lib/kafka-error-handler.js';
 import { emailEventRegistry } from './handlers/index.js';
@@ -15,7 +14,6 @@ export const startEmailConsumer = async (): Promise<void> => {
   consumer = createConsumer('email-service-group');
 
   try {
-    // Connect with timeout
     const connectPromise = consumer.connect();
     const timeoutPromise = new Promise((_, reject) =>
       setTimeout(() => reject(new Error('Kafka connection timeout')), 10_000)
@@ -28,7 +26,7 @@ export const startEmailConsumer = async (): Promise<void> => {
     console.log('✅ Subscribed to email-events topic');
 
     await consumer.run({
-      autoCommit: false, // Manual commit
+      autoCommit: false,
       eachMessage: async ({ topic, partition, message, heartbeat }) => {
         const eventKey = message.key?.toString();
 
@@ -58,7 +56,7 @@ export const startEmailConsumer = async (): Promise<void> => {
             await sendToRetry({
               originalMessage: message,
               retryCount: retryCount + 1,
-              delaySeconds: 2 ** retryCount * 60, // 60s, 120s, 240s
+              delaySeconds: 2 ** retryCount * 60,
               error,
             });
           } else {
@@ -78,13 +76,10 @@ export const startEmailConsumer = async (): Promise<void> => {
     isConnected = false;
     console.error('❌ Failed to start Kafka consumer:', error);
 
-    // Attempt to disconnect if partially connected
     if (consumer) {
       try {
         await consumer.disconnect();
-      } catch (disconnectError) {
-        // Ignore disconnect errors
-      }
+      } catch (disconnectError) {}
     }
 
     throw error;
@@ -118,5 +113,3 @@ export const getConsumerStatus = () => ({
   hasConsumer: consumer !== null,
 });
 
-// ❌ REMOVE THIS LINE - don't auto-start
-// startEmailConsumer();

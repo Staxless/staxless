@@ -1,6 +1,5 @@
 import type { BrandStyle } from '@config/brand-config';
 
-// Linear.app-inspired minimal dark
 export const LINEAR_STYLE: BrandStyle = {
   name: 'linear',
   colors: {
@@ -45,7 +44,6 @@ export const LINEAR_STYLE: BrandStyle = {
   },
 };
 
-// Notion-inspired clean
 export const NOTION_STYLE: BrandStyle = {
   name: 'notion',
   colors: {
@@ -90,7 +88,6 @@ export const NOTION_STYLE: BrandStyle = {
   },
 };
 
-// Vercel-inspired
 export const VERCEL_STYLE: BrandStyle = {
   name: 'vercel',
   colors: {
@@ -135,7 +132,6 @@ export const VERCEL_STYLE: BrandStyle = {
   },
 };
 
-// Grok.com-inspired clean minimal style
 export const GROK_STYLE: BrandStyle = {
   name: 'grok',
   colors: {
@@ -180,7 +176,6 @@ export const GROK_STYLE: BrandStyle = {
   },
 };
 
-// Peter Carlson Jr. inspired - Iridescent Botanical
 export const REVELATOR_STYLE: BrandStyle = {
   name: 'revelator',
   colors: {
@@ -229,7 +224,6 @@ export const REVELATOR_STYLE: BrandStyle = {
   },
 };
 
-// Export all available styles
 export const AVAILABLE_STYLES = {
   linear: LINEAR_STYLE,
   notion: NOTION_STYLE,

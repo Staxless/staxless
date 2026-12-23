@@ -33,7 +33,6 @@ export default function FocusedCheckout({ hasPreSelectedPlan }: FocusedCheckoutP
   const [isLoading, setIsLoading] = useState(true);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // Determine plan position (for upgrade nudge logic)
   const getPlanIndex = (plan: Product | null): number => {
     if (!plan || products.length === 0) return -1;
     return products.findIndex((p) => p.id === plan.id);
@@ -61,14 +60,12 @@ export default function FocusedCheckout({ hasPreSelectedPlan }: FocusedCheckoutP
         const fetchedProducts = result.data;
         setProducts(fetchedProducts);
 
-        // Get pre-selected plan from URL or sessionStorage
         const preSelectedTier = getPreSelectedTier(searchParams);
         const preSelectedInterval = getPreSelectedInterval(searchParams);
         const storedPlan = getPlanSelection();
 
         setBillingInterval(preSelectedInterval);
 
-        // Find matching plan
         let matchedPlan: Product | null = null;
 
         if (preSelectedTier) {
@@ -81,7 +78,6 @@ export default function FocusedCheckout({ hasPreSelectedPlan }: FocusedCheckoutP
           matchedPlan = fetchedProducts.find((p) => p.id === storedPlan.productId) || null;
         }
 
-        // Fall back to second plan (most popular) if no pre-selection
         if (!matchedPlan && fetchedProducts.length > 0) {
           matchedPlan = fetchedProducts[1] || fetchedProducts[0];
         }
@@ -111,7 +107,7 @@ export default function FocusedCheckout({ hasPreSelectedPlan }: FocusedCheckoutP
     try {
       const result = await createCheckoutSession(selectedPlan.id);
       if (result.success) {
-        clearPlanSelection(); // Clear stored selection
+        clearPlanSelection();
         window.location.href = result.data.url;
       } else {
         toast({
@@ -193,7 +189,6 @@ export default function FocusedCheckout({ hasPreSelectedPlan }: FocusedCheckoutP
 
   return (
     <div className="mx-auto max-w-4xl">
-      {/* Header */}
       <div className="mb-8 flex items-center justify-between">
         <h1 className="font-bold text-2xl" style={{ color: colors.textPrimary }}>
           Complete your subscription
@@ -209,7 +204,6 @@ export default function FocusedCheckout({ hasPreSelectedPlan }: FocusedCheckoutP
       </div>
 
       <div className="grid gap-8 lg:grid-cols-5">
-        {/* Plan Details - Left Side */}
         <div className="lg:col-span-3">
           <Card
             className="border"
@@ -244,7 +238,6 @@ export default function FocusedCheckout({ hasPreSelectedPlan }: FocusedCheckoutP
                 </div>
               </div>
 
-              {/* Billing Toggle - Only for recurring plans */}
               {selectedPlan.isRecurring && (
                 <div className="mb-6">
                   <div
@@ -281,7 +274,6 @@ export default function FocusedCheckout({ hasPreSelectedPlan }: FocusedCheckoutP
                 </div>
               )}
 
-              {/* One-time payment badge */}
               {!selectedPlan.isRecurring && (
                 <div className="mb-6">
                   <div
@@ -295,7 +287,6 @@ export default function FocusedCheckout({ hasPreSelectedPlan }: FocusedCheckoutP
                 </div>
               )}
 
-              {/* Features */}
               <div className="border-t pt-6" style={{ borderColor: colors.border }}>
                 <h3
                   className="mb-4 font-medium text-sm"
@@ -320,7 +311,6 @@ export default function FocusedCheckout({ hasPreSelectedPlan }: FocusedCheckoutP
             </CardContent>
           </Card>
 
-          {/* Upgrade Nudge - Only show for non-highest tiers */}
           {!isHighestTier && nextTierPlan && (
             <Card
               className="mt-4 border"
@@ -367,7 +357,6 @@ export default function FocusedCheckout({ hasPreSelectedPlan }: FocusedCheckoutP
           )}
         </div>
 
-        {/* Order Summary - Right Side */}
         <div className="lg:col-span-2">
           <Card
             className="sticky top-24 border"
@@ -450,7 +439,6 @@ export default function FocusedCheckout({ hasPreSelectedPlan }: FocusedCheckoutP
                 )}
               </Button>
 
-              {/* Trust Elements */}
               <div className="mt-4 space-y-2">
                 <div className="flex items-center justify-center gap-2 text-xs" style={{ color: colors.textMuted }}>
                   <Lock className="h-3 w-3" />

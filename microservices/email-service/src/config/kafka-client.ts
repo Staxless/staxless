@@ -1,9 +1,5 @@
-// src/config/kafka-client.ts
 import { type Consumer, Kafka, logLevel, type Producer } from 'kafkajs';
 
-/**
- * Singleton Kafka client with exponential back-off retries.
- */
 class KafkaClient {
   private static instance: KafkaClient;
   private readonly kafka: Kafka;
@@ -18,12 +14,10 @@ class KafkaClient {
         initialRetryTime: 300,
         maxRetryTime: 30_000,
         factor: 2,
-        retries: 15, // ~3–4 min total
+        retries: 15,
       },
       logLevel: logLevel.WARN,
     });
-
-    // Optional: connection diagnostics (dev/staging only)
   }
 
   static getInstance(): KafkaClient {
@@ -42,7 +36,6 @@ class KafkaClient {
   }
 }
 
-// Export helpers
 export const createProducer = (): Producer =>
   KafkaClient.getInstance().producer();
 export const createConsumer = (groupId: string): Consumer =>

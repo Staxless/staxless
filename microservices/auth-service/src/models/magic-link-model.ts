@@ -1,10 +1,3 @@
-/**
- * OAuth Handlers
- *
- * This module provides utility functions for handling OAuth authentication flows,
- * including CSRF protection, user info normalization, and user registration/login
- * processes for various OAuth providers.
- */
 import crypto from 'node:crypto';
 import { generateCodeVerifier, OAuth2RequestError } from 'arctic';
 import axios from 'axios';
@@ -19,19 +12,9 @@ import type {
 
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 
-/**
- * Generates a random CSRF token for security.
- * @returns A 32-byte hexadecimal string for CSRF protection.
- */
 export const generateCSRFToken = (): string =>
   crypto.randomBytes(32).toString('hex');
 
-/**
- * Middleware for CSRF protection, validates CSRF token from cookie and header.
- * @param req - Express request object.
- * @param res - Express response object.
- * @param next - Express next function.
- */
 export const csrfProtection = (
   req: Request,
   res: Response,
@@ -46,14 +29,6 @@ export const csrfProtection = (
   next();
 };
 
-/**
- * Fetches user info from the provider, handling optional PKCE.
- * @param provider - OAuth provider configuration.
- * @param code - Authorization code from the provider.
- * @param req - Optional Express request object for PKCE cookie retrieval.
- * @returns Normalized user information.
- * @throws Error if code is missing, provider is misconfigured, or user info fetch fails.
- */
 export async function getUserInfo(
   provider: Provider,
   code: string,
@@ -83,7 +58,7 @@ export async function getUserInfo(
     const userResponse = await axios.get(provider.userInfoUrl, {
       headers: { Authorization: `Bearer ${tokens.accessToken}` },
     });
-    return provider.normalizeUserInfo(userResponse.data); // Use provider's normalizeUserInfo
+    return provider.normalizeUserInfo(userResponse.data);
   } catch (error) {
     throw error instanceof OAuth2RequestError
       ? error
@@ -91,12 +66,6 @@ export async function getUserInfo(
   }
 }
 
-/**
- * Creates an OAuth account in the database.
- * @param userId - ID of the user.
- * @param providerUserId - Provider-specific user ID.
- * @param providerId - ID of the OAuth provider.
- */
 export async function createOAuthAccount(
   userId: string,
   providerUserId: string,
@@ -110,12 +79,6 @@ export async function createOAuthAccount(
   });
 }
 
-/**
- * Finds an existing OAuth account in the database.
- * @param providerUserId - Provider-specific user ID.
- * @param providerId - ID of the OAuth provider.
- * @returns OAuth account document or null if not found.
- */
 export async function findOAuthAccount(
   providerUserId: string,
   providerId: string
@@ -127,13 +90,6 @@ export async function findOAuthAccount(
   });
 }
 
-/**
- * Handles user registration with OAuth.
- * @param oauthUser - Normalized OAuth user data.
- * @param provider - OAuth provider configuration.
- * @returns Session ID and redirect URL.
- * @throws Error if OAuth account already exists.
- */
 export async function handleRegistration(
   oauthUser: NormalizedUserInfo,
   provider: Provider
@@ -163,13 +119,6 @@ export async function handleRegistration(
   return { sessionId: session.id, redirectUrl: 'checkout' };
 }
 
-/**
- * Handles user login with OAuth.
- * @param oauthUser - Normalized OAuth user data.
- * @param provider - OAuth provider configuration.
- * @returns Session ID and redirect URL.
- * @throws Error if no account is found.
- */
 export async function handleLogin(
   oauthUser: NormalizedUserInfo,
   provider: Provider
@@ -182,14 +131,6 @@ export async function handleLogin(
   return { sessionId: session.id, redirectUrl: 'dashboard' };
 }
 
-/**
- * Processes OAuth actions (register or login).
- * @param action - OAuth action ("register" or "login").
- * @param oauthUser - Normalized OAuth user data.
- * @param provider - OAuth provider configuration.
- * @returns Session ID and redirect URL.
- * @throws Error if action is invalid.
- */
 export function handleOAuthAction(
   action: string | null,
   oauthUser: NormalizedUserInfo,
@@ -205,11 +146,6 @@ export function handleOAuthAction(
   }
 }
 
-/**
- * Handles OAuth errors and redirects with appropriate error messages.
- * @param error - Error object from OAuth process.
- * @param res - Express response object.
- */
 export const handleError = (error: unknown, res: Response): void => {
   let errorMessage = 'An unexpected error occurred';
   if (
@@ -228,11 +164,6 @@ export const handleError = (error: unknown, res: Response): void => {
   res.redirect(`${FRONTEND_URL}/login?error=${errorMessage}`);
 };
 
-/**
- * Initializes OAuth flow for login or registration.
- * @param action - OAuth action ("register" or "login").
- * @returns Express middleware function to handle OAuth flow initialization.
- */
 export const initializeOAuthFlow = (action: string) => {
   return async (
     req: Request,
@@ -279,11 +210,11 @@ export const initializeOAuthFlow = (action: string) => {
       }
       const authUrl = await (provider.usePKCE && codeVerifier
         ? provider.instance.createAuthorizationURL(state, codeVerifier, {
-            scopes: provider.scopes as string[], // Type assertion to ensure compatibility
+            scopes: provider.scopes as string[],
           })
         : // @ts-expect-error
           provider.instance.createAuthorizationURL(state, {
-            scopes: provider.scopes, // Type assertion to ensure compatibility
+            scopes: provider.scopes,
           }));
       res.setHeader('Set-Cookie', cookies);
       res.redirect(authUrl.toString());

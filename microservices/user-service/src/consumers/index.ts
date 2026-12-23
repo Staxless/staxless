@@ -1,5 +1,3 @@
-// File: /microservices/user-service/src/consumers/index.ts
-
 import { createConsumer } from '../config/kafka-client.js';
 import { paymentEventRegistry } from './handlers/index.js';
 
@@ -15,7 +13,6 @@ export const startUserConsumer = async () => {
   consumer = createConsumer('user-service-group');
 
   try {
-    // Connect with timeout
     const connectPromise = consumer.connect();
     const timeoutPromise = new Promise((_, reject) =>
       setTimeout(() => reject(new Error('Kafka connection timeout')), 10_000)
@@ -49,7 +46,6 @@ export const startUserConsumer = async () => {
             error instanceof Error ? error.message : String(error);
           console.error(`❌ Error processing event ${eventKey}: ${errorMsg}`);
 
-          // Check if it's a database connection error
           if (
             errorMsg.includes('not a function') ||
             errorMsg.includes('not connected')
@@ -58,9 +54,6 @@ export const startUserConsumer = async () => {
               '⚠️  Database connection issue detected. Ensure database is connected before Kafka consumer starts.'
             );
           }
-
-          // Don't re-wrap the error - just log it
-          // Don't throw - let consumer continue processing other messages
         }
       },
     });
@@ -71,13 +64,10 @@ export const startUserConsumer = async () => {
     isConnected = false;
     console.error('❌ Failed to start Kafka consumer:', error);
 
-    // Attempt to disconnect if partially connected
     if (consumer) {
       try {
         await consumer.disconnect();
-      } catch (disconnectError) {
-        // Ignore disconnect errors
-      }
+      } catch (disconnectError) {}
     }
 
     throw error;

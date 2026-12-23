@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Suspense } from 'react'; // Add Suspense import
+import { Suspense } from 'react';
 import { RegisterForm } from '@/components/auth/register-form';
 import Logo from '@/components/shared/logo';
 import {
@@ -12,7 +12,6 @@ import {
 } from '@/components/ui/card';
 import { BRAND_CONFIG } from '@config/brand-config';
 
-// Force the page to be dynamic to avoid prerendering issues
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
@@ -26,7 +25,6 @@ export default function RegisterPage() {
       style={{ backgroundColor: BRAND_CONFIG.brand.colors.background }}
     >
       <div className="w-full max-w-md">
-        {/* Logo and Brand */}
         <div className="mb-8 text-center">
           <Link
             className="mb-4 flex items-center justify-center space-x-2"
@@ -67,7 +65,6 @@ export default function RegisterPage() {
           </CardContent>
         </Card>
 
-        {/* Footer Links */}
         <div className="mt-6 space-y-2 text-center">
           <Link
             className="text-sm hover:underline"

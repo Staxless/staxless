@@ -1,10 +1,3 @@
-/**
- * Magic Link Handlers
- *
- * This module provides utility functions for handling magic link authentication flows,
- * including token generation, handling, and user registration/login processes.
- */
-
 import crypto from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { parseCookies, serializeCookie } from 'oslo/cookie';
@@ -16,12 +9,10 @@ const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 const TOKEN_EXPIRY_MINUTES = 15;
 const KAFKA_ENABLED = process.env.KAFKA_ENABLED !== 'false';
 
-// Lazy initialization of Kafka producer
 let producer: ReturnType<typeof createProducer> | null = null;
 function getProducer() {
   if (!producer && KAFKA_ENABLED) {
     producer = createProducer();
-    // Connect producer and setup cleanup
     producer.connect().catch(err => console.error('Kafka producer connection error:', err));
     process.on('SIGTERM', async () => {
       if (producer) {
@@ -33,20 +24,10 @@ function getProducer() {
   return producer;
 }
 
-/**
- * Generates a random state token for security.
- * @returns A 32-byte hexadecimal string for state protection.
- */
 export const generateStateToken = (): string => {
   return crypto.randomBytes(32).toString('hex');
 };
 
-/**
- * Middleware for state protection, validates state token from cookie and query.
- * @param req - Express request object
- * @param res - Express response object
- * @param next - Express next function
- */
 export const stateProtection = (
   req: Request,
   res: Response,
@@ -61,16 +42,6 @@ export const stateProtection = (
   next();
 };
 
-/**
- * Handles user registration with magic link.
- * @param email - User's email address
- * @param firstName - User's first name
- * @param lastName - User's last name
- * @param res - Express response object
- * @param state - State token for the magic link
- * @returns Session ID and redirect URL
- * @throws Error if user already exists or registration fails
- */
 export async function handleRegistration(
   email: string,
   firstName: string,
@@ -135,14 +106,6 @@ export async function handleRegistration(
   return { sessionId: '', redirectUrl: `${FRONTEND_URL}/magic-link-sent` };
 }
 
-/**
- * Handles user login with magic link.
- * @param email - User's email address
- * @param res - Express response object
- * @param state - State token for the magic link
- * @returns Session ID and redirect URL
- * @throws Error if no account is found
- */
 export async function handleLogin(
   email: string,
   _res: Response,
@@ -192,17 +155,6 @@ export async function handleLogin(
   return { sessionId: '', redirectUrl: `${FRONTEND_URL}/magic-link-sent` };
 }
 
-/**
- * Processes magic link actions (register or login).
- * @param action - Magic link action ("register" or "login")
- * @param email - User's email address
- * @param firstName - User's first name (for registration)
- * @param lastName - User's last name (for registration)
- * @param res - Express response object
- * @param state - State token for the magic link
- * @returns Session ID and redirect URL
- * @throws Error if action is invalid
- */
 export async function handleMagicLinkAction(
   action: string | null,
   email: string,
@@ -226,11 +178,6 @@ export async function handleMagicLinkAction(
   }
 }
 
-/**
- * Handles magic link errors and redirects with appropriate error messages.
- * @param error - Error object from magic link process
- * @param res - Express response object
- */
 export const handleError = (error: Error, res: Response): void => {
   const errorMessage = encodeURIComponent(
     error.message || 'An unexpected error occurred'
@@ -238,29 +185,18 @@ export const handleError = (error: Error, res: Response): void => {
   res.redirect(`${FRONTEND_URL}/login?error=${errorMessage}`);
 };
 
-/**
- * Checks if the request expects a JSON response (API call vs form submission)
- * @param req - Express request object
- * @returns true if the client expects JSON
- */
 function expectsJson(req: Request): boolean {
   const accept = req.headers.accept || '';
   const contentType = req.headers['content-type'] || '';
   return accept.includes('application/json') || contentType.includes('application/json');
 }
 
-// Validation constants
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[a-zA-Z\s'-]+$/;
 const MAX_EMAIL_LENGTH = 254;
 const MAX_NAME_LENGTH = 50;
 const MIN_NAME_LENGTH = 2;
 
-/**
- * Validates and sanitizes email input
- * @param email - Email to validate
- * @returns Object with isValid flag and sanitized email or error message
- */
 function validateEmail(email: unknown): { isValid: boolean; value?: string; error?: string } {
   if (!email || typeof email !== 'string') {
     return { isValid: false, error: 'Email is required' };
@@ -283,12 +219,6 @@ function validateEmail(email: unknown): { isValid: boolean; value?: string; erro
   return { isValid: true, value: sanitized };
 }
 
-/**
- * Validates and sanitizes name input
- * @param name - Name to validate
- * @param fieldName - Field name for error messages
- * @returns Object with isValid flag and sanitized name or error message
- */
 function validateName(name: unknown, fieldName: string): { isValid: boolean; value?: string; error?: string } {
   if (!name || typeof name !== 'string') {
     return { isValid: false, error: `${fieldName} is required` };
@@ -311,11 +241,6 @@ function validateName(name: unknown, fieldName: string): { isValid: boolean; val
   return { isValid: true, value: sanitized };
 }
 
-/**
- * Initializes magic link flow for login or registration.
- * @param action - Magic link action ("register" or "login")
- * @returns Express middleware function to handle magic link flow initialization
- */
 export const initializeMagicLinkFlow = (action: string) => {
   return async (
     req: Request,
@@ -344,7 +269,6 @@ export const initializeMagicLinkFlow = (action: string) => {
         lastName?: unknown;
       };
 
-      // Validate email
       const emailValidation = validateEmail(rawEmail);
       if (!emailValidation.isValid) {
         sendError(emailValidation.error!);
@@ -352,7 +276,6 @@ export const initializeMagicLinkFlow = (action: string) => {
       }
       const email = emailValidation.value!;
 
-      // Validate names for registration
       let firstName: string | undefined;
       let lastName: string | undefined;
 
@@ -413,10 +336,6 @@ export const initializeMagicLinkFlow = (action: string) => {
   };
 };
 
-/**
- * Validates and processes a magic link token.
- * @returns Express middleware function to handle magic link validation and login
- */
 export const validateMagicLink = () => {
   return async (
     req: Request,

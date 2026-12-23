@@ -12,7 +12,6 @@ export default function EstablishTrust() {
     <section className="py-20" style={{ backgroundColor: colors.backgroundSecondary }}>
       <div className="container mx-auto px-4">
         <div className="max-w-4xl mx-auto">
-          {/* Section Header */}
           <h2
             className="text-3xl md:text-4xl font-bold text-center mb-12"
             style={{ color: colors.textPrimary }}
@@ -20,9 +19,7 @@ export default function EstablishTrust() {
             {trust.headline}
           </h2>
 
-          {/* Founder Introduction */}
           <div className="flex flex-col md:flex-row gap-8 items-start mb-12">
-            {/* Founder Image Placeholder */}
             <div
               className="w-32 h-32 md:w-48 md:h-48 rounded-2xl flex-shrink-0 mx-auto md:mx-0 flex items-center justify-center"
               style={{
@@ -38,7 +35,6 @@ export default function EstablishTrust() {
               </span>
             </div>
 
-            {/* Founder Info */}
             <div className="flex-1">
               <h3
                 className="text-2xl font-bold mb-1"
@@ -59,7 +55,6 @@ export default function EstablishTrust() {
                 {trust.introduction}
               </p>
 
-              {/* Credibility Stats */}
               <div className="flex flex-wrap gap-4">
                 {trust.credibility.yearsExperience && (
                   <div
@@ -93,7 +88,6 @@ export default function EstablishTrust() {
             </div>
           </div>
 
-          {/* Backstory */}
           <div className="space-y-4 mb-8">
             {trust.backstory.map((paragraph, index) => (
               <p
@@ -106,7 +100,6 @@ export default function EstablishTrust() {
             ))}
           </div>
 
-          {/* Pivotal Moment */}
           <div
             className="p-6 rounded-xl mb-8 border-l-4"
             style={{
@@ -122,7 +115,6 @@ export default function EstablishTrust() {
             </p>
           </div>
 
-          {/* Achievements */}
           {trust.credibility.achievements && trust.credibility.achievements.length > 0 && (
             <div className="flex flex-wrap gap-3 justify-center mb-12">
               {trust.credibility.achievements.map((achievement, index) => (
@@ -143,7 +135,6 @@ export default function EstablishTrust() {
             </div>
           )}
 
-          {/* Secret Ingredient & Drumroll */}
           <div className="text-center">
             <p
               className="text-lg mb-4"

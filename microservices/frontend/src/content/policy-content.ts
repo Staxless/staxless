@@ -1,6 +1,3 @@
-// 📋 POLICY CONTENT MANAGEMENT
-// Add new policies by creating entries in the policies object
-
 export interface PolicySection {
   type: 'heading' | 'subheading' | 'paragraph' | 'list' | 'numbered-list';
   content: string;

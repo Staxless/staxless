@@ -77,7 +77,6 @@ export default function LegalPage() {
       <Header />
 
       <div className="pt-20">
-        {/* Hero Section */}
         <section className="px-4 py-16">
           <div className="container mx-auto max-w-4xl text-center">
             <div className="mb-6 flex justify-center">
@@ -111,7 +110,6 @@ export default function LegalPage() {
         </section>
 
         <div className="container mx-auto px-4 pb-20">
-          {/* Legal Documents Grid */}
           <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {legalPages.map((page) => (
               <Link href={`/legal/${page.slug}`} key={page.id}>
@@ -166,7 +164,6 @@ export default function LegalPage() {
             ))}
           </div>
 
-          {/* Contact Section */}
           <Card
             className="mx-auto mt-16 max-w-2xl border"
             style={{

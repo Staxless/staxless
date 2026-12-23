@@ -28,10 +28,8 @@ function SuccessContent() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Mark that checkout was successful for confetti trigger
     markCheckoutSuccess();
 
-    // Fetch session data if we have a session ID
     const fetchSessionData = async () => {
       if (!sessionId) {
         setIsLoading(false);
@@ -79,7 +77,6 @@ function SuccessContent() {
   return (
     <div className="pt-20">
       <div className="container mx-auto max-w-4xl px-4 py-12">
-        {/* Success Message */}
         <div className="mb-12 text-center">
           <div
             className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full"
@@ -95,7 +92,6 @@ function SuccessContent() {
           </p>
         </div>
 
-        {/* Next Steps */}
         <div className="mb-12 grid gap-6 md:grid-cols-3">
           <Card
             className="border text-center"
@@ -167,7 +163,6 @@ function SuccessContent() {
           </Card>
         </div>
 
-        {/* Action Buttons */}
         <div className="space-y-4 text-center">
           <div className="flex flex-col justify-center gap-4 sm:flex-row">
             <Link href="/dashboard">
@@ -212,7 +207,6 @@ function SuccessContent() {
           </div>
         </div>
 
-        {/* Order Details */}
         <Card
           className="mt-12 border"
           style={{

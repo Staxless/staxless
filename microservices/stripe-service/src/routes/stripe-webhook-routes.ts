@@ -6,7 +6,6 @@ import { handleEvent } from '../lib/stripe-webhook-handlers';
 
 const router = express.Router();
 
-// Check for required environment variables
 if (!(loadSecret('STRIPE_PRIVATE_KEY') || process.env.STRIPE_PRIVATE_KEY)) {
   throw new Error('Missing STRIPE_PRIVATE_KEY');
 }
@@ -17,7 +16,6 @@ if (
   throw new Error('Missing STRIPE_WEBHOOK_SECRET');
 }
 
-// Initialize Stripe
 const stripe = new Stripe(
   (loadSecret('STRIPE_PRIVATE_KEY') as string) ??
     process.env.STRIPE_PRIVATE_KEY,
@@ -30,11 +28,9 @@ const webhookSecret =
   (loadSecret('STRIPE_WEBHOOK_SECRET') as string) ??
   process.env.STRIPE_WEBHOOK_SECRET;
 
-// Create and connect Kafka producer once
 const producer = createProducer();
 let isProducerConnected = false;
 
-// Connect producer on startup
 (async () => {
   try {
     await producer.connect();
@@ -48,7 +44,6 @@ let isProducerConnected = false;
   }
 })();
 
-// Graceful shutdown handler
 process.on('SIGTERM', async () => {
   console.log('🛑 SIGTERM received, disconnecting Kafka producer...');
   try {
@@ -70,10 +65,6 @@ process.on('SIGINT', async () => {
   process.exit(0);
 });
 
-/**
- * Stripe webhook endpoint
- * @remarks Handles incoming Stripe webhook events with signature verification
- */
 router.post('/webhook', (req: Request, res: Response) => {
   const sig = req.headers['stripe-signature'];
 
@@ -84,7 +75,6 @@ router.post('/webhook', (req: Request, res: Response) => {
 
   let event: Stripe.Event;
 
-  // Verify webhook signature
   try {
     event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
     console.log('✅ Webhook verified:', event.type, '| ID:', event.id);
@@ -94,10 +84,8 @@ router.post('/webhook', (req: Request, res: Response) => {
     return res.status(400).send(`Webhook Error: ${error.message}`);
   }
 
-  // Respond to Stripe immediately to acknowledge receipt
   res.json({ received: true });
 
-  // Process event asynchronously (don't block webhook response)
   if (isProducerConnected) {
     handleEvent(event, stripe, producer)
       .then(() => {

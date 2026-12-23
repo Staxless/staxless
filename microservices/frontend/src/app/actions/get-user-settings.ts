@@ -1,7 +1,3 @@
-/**
- * @file app/actions/get-user-settings.ts
- * @description Server action for fetching user settings including account and subscription info
- */
 'use server';
 
 import { cookies } from 'next/headers';

@@ -1,4 +1,3 @@
-// File: /microservices/email-service/src/consumers/handlers/handle-send-magic-link.ts
 import type { KafkaMessage, Producer } from 'kafkajs';
 import createEmailService from '../../config/email-service.js';
 import { kafkaClient } from '../../config/kafka-client.js';
@@ -9,7 +8,6 @@ const { sendEmail } = createEmailService(mailgunClient);
 const MAX_RETRIES = 3;
 const DLQ_TOPIC = 'email-service-dlq';
 
-// Lazy producer initialization
 let producer: Producer | null = null;
 let producerConnected = false;
 
@@ -27,7 +25,7 @@ async function getProducer(): Promise<Producer> {
 
 interface MessagePayload {
   email: string;
-  variables: Record<string, string | number | boolean>; // Fixed type
+  variables: Record<string, string | number | boolean>;
   retryCount?: number;
   originalTopic?: string;
   errorHistory?: Array<{
@@ -59,7 +57,6 @@ export default async function handleSendMagicLink(message: KafkaMessage) {
     console.error(`❌ Failed to send email to ${email}: ${errorMessage}`, error);
     const currentAttempt = retryCount + 1;
 
-    // Update error history
     const updatedErrorHistory = [
       ...errorHistory,
       {
@@ -69,7 +66,6 @@ export default async function handleSendMagicLink(message: KafkaMessage) {
       },
     ];
 
-    // Check if we should retry or send to DLQ
     if (currentAttempt < MAX_RETRIES) {
       await retryMessage({
         email,

@@ -4,7 +4,6 @@ import { BRAND_CONFIG } from '@config/brand-config';
 export function DashboardSkeleton() {
   return (
     <div className="space-y-8">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div className="space-y-2">
           <Skeleton height="32px" width="200px" />
@@ -13,7 +12,6 @@ export function DashboardSkeleton() {
         <Skeleton height="40px" width="120px" rounded="md" />
       </div>
 
-      {/* Stats Grid */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {[1, 2, 3].map((i) => (
           <div
@@ -31,7 +29,6 @@ export function DashboardSkeleton() {
         ))}
       </div>
 
-      {/* Chart/Table Section */}
       <div
         className="rounded-lg border p-6 space-y-4"
         style={{
@@ -43,7 +40,6 @@ export function DashboardSkeleton() {
         <Skeleton height="300px" width="100%" />
       </div>
 
-      {/* Activity List */}
       <div
         className="rounded-lg border"
         style={{

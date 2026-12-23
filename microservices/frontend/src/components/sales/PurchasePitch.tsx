@@ -49,7 +49,6 @@ export default function PurchasePitch() {
       }}
     >
       <div className="container mx-auto px-4">
-        {/* Section Header */}
         <div className="max-w-3xl mx-auto text-center mb-12">
           <h2
             className="text-3xl md:text-4xl font-bold mb-4"
@@ -65,7 +64,6 @@ export default function PurchasePitch() {
           </p>
         </div>
 
-        {/* Loading State */}
         {isLoading && (
           <div className="flex justify-center py-12">
             <Loader2
@@ -75,7 +73,6 @@ export default function PurchasePitch() {
           </div>
         )}
 
-        {/* Pricing Cards */}
         {!isLoading && products.length > 0 && (
           <div
             className={`max-w-5xl mx-auto grid gap-6 ${
@@ -109,7 +106,6 @@ export default function PurchasePitch() {
                       : 'none',
                   }}
                 >
-                  {/* Popular Badge */}
                   {isPopular && (
                     <div
                       className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-xs font-bold uppercase flex items-center gap-1"
@@ -123,7 +119,6 @@ export default function PurchasePitch() {
                     </div>
                   )}
 
-                  {/* Product Name */}
                   <h3
                     className="text-xl font-bold mb-2"
                     style={{ color: colors.textPrimary }}
@@ -131,7 +126,6 @@ export default function PurchasePitch() {
                     {product.name}
                   </h3>
 
-                  {/* Description */}
                   <p
                     className="text-sm mb-4"
                     style={{ color: colors.textMuted }}
@@ -139,7 +133,6 @@ export default function PurchasePitch() {
                     {product.description}
                   </p>
 
-                  {/* Price */}
                   <div className="mb-6">
                     <span
                       className="text-4xl font-bold"
@@ -157,7 +150,6 @@ export default function PurchasePitch() {
                     )}
                   </div>
 
-                  {/* Features */}
                   {product.features && product.features.length > 0 && (
                     <ul className="space-y-3 mb-6">
                       {product.features.map((feature, i) => (
@@ -177,7 +169,6 @@ export default function PurchasePitch() {
                     </ul>
                   )}
 
-                  {/* CTA Button */}
                   <Link
                     href={`/register?plan=${encodeURIComponent(product.name)}&price=${product.default_price?.id}&interval=${product.default_price?.recurring?.interval || 'one-time'}`}
                   >
@@ -202,7 +193,6 @@ export default function PurchasePitch() {
           </div>
         )}
 
-        {/* Fallback if no products */}
         {!isLoading && products.length === 0 && (
           <div className="text-center py-12">
             <p style={{ color: colors.textMuted }}>
@@ -211,9 +201,7 @@ export default function PurchasePitch() {
           </div>
         )}
 
-        {/* Guarantee & Trust */}
         <div className="max-w-2xl mx-auto mt-12 text-center">
-          {/* Guarantee */}
           <div
             className="flex items-center justify-center gap-3 p-4 rounded-xl mb-6"
             style={{
@@ -230,7 +218,6 @@ export default function PurchasePitch() {
             </p>
           </div>
 
-          {/* Payment Methods */}
           <div className="flex items-center justify-center gap-4 mb-4">
             <CreditCard className="w-6 h-6" style={{ color: colors.textMuted }} />
             <span
@@ -241,7 +228,6 @@ export default function PurchasePitch() {
             </span>
           </div>
 
-          {/* Reminder */}
           <p
             className="text-sm"
             style={{ color: colors.textSecondary }}

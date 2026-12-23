@@ -54,7 +54,6 @@ export default async function RootLayout({
 }) {
   const bgColor = BRAND_CONFIG.brand.colors.background;
 
-  // Get initial user from middleware headers for SSR
   const headersList = await headers();
   const userInfoString = headersList.get('x-user-info');
   const initialUser = userInfoString ? JSON.parse(userInfoString) : null;

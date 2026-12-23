@@ -77,7 +77,6 @@ router.get('/checkout/session/:sessionId', async (req: Request, res: Response) =
       expand: ['line_items', 'line_items.data.price.product', 'subscription', 'customer'],
     });
 
-    // Get subscription details if it's a subscription
     let nextBillingDate: number | null = null;
     let interval: string | null = null;
 
@@ -89,7 +88,6 @@ router.get('/checkout/session/:sessionId', async (req: Request, res: Response) =
       }
     }
 
-    // Get plan name from line items
     const lineItem = session.line_items?.data?.[0];
     let planName = 'Unknown Plan';
     if (lineItem?.price?.product && typeof lineItem.price.product === 'object' && 'name' in lineItem.price.product) {
@@ -163,7 +161,7 @@ router.post(
           });
           customerId = customer.id;
         } else {
-          throw error; // Rethrow other errors
+          throw error;
         }
       }
       const sessionConfig: Stripe.Checkout.SessionCreateParams = {

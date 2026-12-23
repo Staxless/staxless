@@ -1,9 +1,3 @@
-/**
- * @file OAuthButton.tsx
- * @description Provides a reusable OAuth button component for various providers
- * @module components/OAuthButton
- */
-
 'use client';
 
 import { Apple, Facebook, Github, Gitlab, Twitch, Twitter } from 'lucide-react';
@@ -14,9 +8,6 @@ import { SiAuth0, SiOkta } from 'react-icons/si';
 import { Button } from '@/components/ui/button';
 import { BRAND_CONFIG } from '@config/brand-config';
 
-/**
- * @description Types of OAuth providers supported by the component
- */
 type ConfiguredProvider =
   | 'google'
   | 'github'
@@ -31,9 +22,6 @@ type ConfiguredProvider =
   | 'bitbucket'
   | 'twitch';
 
-/**
- * @description Props for the OAuthButton component
- */
 interface OAuthButtonProps {
   provider: string;
   action: 'login' | 'register';
@@ -42,9 +30,6 @@ interface OAuthButtonProps {
   style?: CSSProperties;
 }
 
-/**
- * @description Configuration for each OAuth provider
- */
 const providerConfig = {
   google: { icon: FaGoogle, color: '#4285f4' },
   github: { icon: Github, color: '#24292e' },
@@ -60,11 +45,6 @@ const providerConfig = {
   twitch: { icon: Twitch, color: '#9146ff' },
 } as const;
 
-/**
- * @description OAuth button component for various providers
- * @param {OAuthButtonProps} props - The component props
- * @returns {JSX.Element} The rendered OAuth button
- */
 export default function OAuthButton({
   provider,
   action,
@@ -72,7 +52,6 @@ export default function OAuthButton({
   className,
   style,
 }: OAuthButtonProps): React.ReactElement {
-  // @ts-check-ignore
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -85,9 +64,6 @@ export default function OAuthButton({
     provider.charAt(0).toUpperCase() + provider.slice(1)
   }`;
 
-  /**
-   * @description Handles the button click event
-   */
   const handleClick = () => {
     if (!isConfigured) {
       setError(`Provider ${provider} is not configured`);
@@ -109,7 +85,6 @@ export default function OAuthButton({
     }
   };
 
-  // Determine if the background color is dark to adjust text/icon color
   const isDarkBg = (hex: string) => {
     const r = Number.parseInt(hex.slice(1, 3), 16);
     const g = Number.parseInt(hex.slice(3, 5), 16);

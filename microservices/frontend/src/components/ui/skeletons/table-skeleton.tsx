@@ -16,7 +16,6 @@ export function TableSkeleton({
         borderColor: BRAND_CONFIG.brand.colors.border,
       }}
     >
-      {/* Header */}
       <div
         className="flex gap-4 border-b p-4"
         style={{ borderColor: BRAND_CONFIG.brand.colors.border }}
@@ -28,7 +27,6 @@ export function TableSkeleton({
         ))}
       </div>
 
-      {/* Rows */}
       {Array.from({ length: rows }).map((_, rowIndex) => (
         <div
           key={rowIndex}

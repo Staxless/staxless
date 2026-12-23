@@ -2,7 +2,6 @@ import type { KafkaMessage } from 'kafkajs';
 import type { WithId } from 'mongodb';
 import { User, type UserType } from '../../models/user-model.js';
 
-// Define SubscriptionData interface
 interface SubscriptionData {
   type: string;
   startDate: Date;
@@ -14,7 +13,6 @@ interface SubscriptionData {
   canceledAt?: Date;
 }
 
-// Define KafkaMessageData interface
 interface KafkaMessageData {
   id: string;
   subscriptionId?: string;
@@ -31,7 +29,6 @@ interface KafkaMessageData {
   failureReason?: string;
 }
 
-// Handler for subscription updated event
 async function handleSubscriptionUpdated(
   user: WithId<UserType>,
   data: KafkaMessageData
@@ -49,7 +46,6 @@ async function handleSubscriptionUpdated(
   console.log(`✅ Updated subscription for user: ${data.id}`);
 }
 
-// Handler for payment completed event
 async function handlePaymentCompleted(
   user: WithId<UserType>,
   data: KafkaMessageData
@@ -67,7 +63,6 @@ async function handlePaymentCompleted(
   console.log(`✅ Payment completed for user: ${data.id}`);
 }
 
-// Handler for subscription canceled event
 async function handleSubscriptionCanceled(
   user: WithId<UserType>,
   data: KafkaMessageData
@@ -87,7 +82,6 @@ async function handleSubscriptionCanceled(
   console.log(`✅ Subscription canceled for user: ${data.id}`);
 }
 
-// Handler for subscription cancel scheduled event
 async function handleSubscriptionCancelScheduled(
   user: WithId<UserType>,
   data: KafkaMessageData
@@ -105,7 +99,6 @@ async function handleSubscriptionCancelScheduled(
   console.log(`✅ Subscription cancellation scheduled for user: ${data.id}`);
 }
 
-// Handler for payment failed event
 async function handlePaymentFailed(data: KafkaMessageData): Promise<void> {
   const update: Partial<UserType> | { [key: string]: any } = {
     $set: {
@@ -122,7 +115,6 @@ async function handlePaymentFailed(data: KafkaMessageData): Promise<void> {
   console.log(`✅ Payment failure recorded for user: ${data.id}`);
 }
 
-// Main Kafka message handler
 export default async function handleSubscriptionUpdate(message: KafkaMessage) {
   try {
     const messageValue = message.value?.toString();
@@ -141,7 +133,6 @@ export default async function handleSubscriptionUpdate(message: KafkaMessage) {
 
     console.log(`📥 Processing event: ${key} for user: ${data.id}`);
 
-    // Try to find user
     const user = await User.findOne({ _id: data.id });
 
     if (!user) {
@@ -150,7 +141,6 @@ export default async function handleSubscriptionUpdate(message: KafkaMessage) {
         `⚠️  This might be normal if the user hasn't been created yet`
       );
 
-      // Debug logging to help diagnose the issue
       try {
         const anyUser: WithId<UserType> | null = await User.findOne({} as any);
         console.log(`🔍 Debug: Can find any user: ${anyUser ? 'YES' : 'NO'}`);
@@ -171,7 +161,6 @@ export default async function handleSubscriptionUpdate(message: KafkaMessage) {
 
     console.log(`✅ Found user: ${user._id}`);
 
-    // Process the event based on key
     switch (key) {
       case 'user.subscription.updated':
         await handleSubscriptionUpdated(user, data);

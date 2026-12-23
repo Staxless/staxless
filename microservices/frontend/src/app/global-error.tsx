@@ -26,7 +26,6 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           fontFamily: 'system-ui, -apple-system, sans-serif',
         }}
       >
-        {/* Navigation */}
         <header
           style={{
             position: 'fixed',
@@ -102,7 +101,6 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           </div>
         </header>
 
-        {/* Content */}
         <main
           style={{
             display: 'flex',

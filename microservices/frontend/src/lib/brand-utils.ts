@@ -1,12 +1,6 @@
 import { BRAND_CONFIG, type BrandStyle, CUSTOM_STYLE } from '@config/brand-config';
 import { AVAILABLE_STYLES } from './style-presets';
 
-/**
- * Creates a custom style by merging a base style with overrides
- * @param baseStyle - The base style to extend
- * @param overrides - Partial style overrides to apply
- * @returns A new BrandStyle object with merged properties
- */
 export function createCustomStyle(
   baseStyle: BrandStyle,
   overrides: Partial<BrandStyle>
@@ -21,11 +15,6 @@ export function createCustomStyle(
   };
 }
 
-/**
- * Generates CSS variables from a brand style
- * @param style - The brand style to generate variables from (defaults to active style)
- * @returns An object containing CSS variable key-value pairs
- */
 export function generateCSSVariables(style: BrandStyle = BRAND_CONFIG.style) {
   const { colors } = style;
   return {
@@ -50,11 +39,6 @@ export function generateCSSVariables(style: BrandStyle = BRAND_CONFIG.style) {
   };
 }
 
-/**
- * Switches to a named style preset
- * @param styleName - The name of the style to switch to
- * @returns The selected BrandStyle or CUSTOM_STYLE as fallback
- */
 export function switchToStyle(styleName: string): BrandStyle {
   const styles = {
     custom: CUSTOM_STYLE,
@@ -62,59 +46,30 @@ export function switchToStyle(styleName: string): BrandStyle {
   return styles[styleName as keyof typeof styles] || CUSTOM_STYLE;
 }
 
-/**
- * Retrieves a specific brand color
- * @param colorName - The name of the color to retrieve
- * @returns The color value as a string
- */
 export function getBrandColor(colorName: keyof BrandStyle['colors']) {
   return BRAND_CONFIG.style.colors[colorName];
 }
 
-/**
- * Retrieves company information
- * @returns The company configuration object
- */
 export function getCompanyInfo() {
   return BRAND_CONFIG.company;
 }
 
-/**
- * Retrieves social media links
- * @returns The social configuration object
- */
 export function getSocialLinks() {
   return BRAND_CONFIG.social;
 }
 
-/**
- * Retrieves navigation configuration
- * @returns The navigation configuration object
- */
 export function getNavigation() {
   return BRAND_CONFIG.navigation;
 }
 
-/**
- * Retrieves SEO configuration
- * @returns The SEO configuration object
- */
 export function getSEOConfig() {
   return BRAND_CONFIG.seo;
 }
 
-/**
- * Retrieves the active style configuration
- * @returns The active BrandStyle object
- */
 export function getStyleConfig() {
   return BRAND_CONFIG.style;
 }
 
-/**
- * Retrieves all available style presets
- * @returns An object mapping style names to their descriptions
- */
 export function getAllAvailableStyles() {
   return {
     readwise: 'Readwise (Dark Gradient)',
@@ -127,13 +82,6 @@ export function getAllAvailableStyles() {
   };
 }
 
-/**
- * Creates a brand variant by applying customizations to a base style
- * @param baseStyleName - The name of the base style
- * @param customizations - Partial style overrides to apply
- * @returns A new BrandStyle object with applied customizations
- * @throws Error if the base style is not found
- */
 export function createBrandVariant(
   baseStyleName: string,
   customizations: Partial<BrandStyle>
@@ -147,10 +95,6 @@ export function createBrandVariant(
   return createCustomStyle(baseStyle, customizations);
 }
 
-/**
- * Generates structured data for SEO (Schema.org)
- * @returns A structured data object for organization schema
- */
 export function generateStructuredData() {
   const { company, seo } = BRAND_CONFIG;
   return {
@@ -173,10 +117,6 @@ export function generateStructuredData() {
   };
 }
 
-/**
- * Generates CSS classes based on the active style configuration
- * @returns An object containing CSS class names for styling
- */
 export function getStyleClasses() {
   const style = BRAND_CONFIG.style;
   return {
@@ -196,11 +136,6 @@ export function getStyleClasses() {
   };
 }
 
-/**
- * Applies style properties to an HTML element
- * @param element - The HTML element to style
- * @param style - The BrandStyle to apply
- */
 export function applyStyleToElement(element: HTMLElement, style: BrandStyle) {
   const cssVars = Object.entries({
     '--brand-primary': style.colors.primary,

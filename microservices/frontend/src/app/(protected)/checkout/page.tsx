@@ -14,13 +14,11 @@ function CheckoutContent() {
   const [hasPlan, setHasPlan] = useState<boolean | null>(null);
 
   useEffect(() => {
-    // Check if there's a pre-selected plan from URL or sessionStorage
     const urlHasPlan = hasPreSelectedPlan(searchParams);
     const storedPlan = getPlanSelection();
     setHasPlan(urlHasPlan || storedPlan !== null);
   }, [searchParams]);
 
-  // Show loading while determining which view to show
   if (hasPlan === null) {
     return (
       <div className="flex min-h-[400px] items-center justify-center">
@@ -29,12 +27,10 @@ function CheckoutContent() {
     );
   }
 
-  // If user has a pre-selected plan, show focused checkout
   if (hasPlan) {
     return <FocusedCheckout hasPreSelectedPlan={true} />;
   }
 
-  // Otherwise, show full plan selection
   return (
     <div>
       <h1

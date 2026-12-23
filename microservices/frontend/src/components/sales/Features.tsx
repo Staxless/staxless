@@ -44,7 +44,6 @@ function FeatureCard({ feature }: { feature: Feature }) {
         border: `1px solid ${colors.border}`,
       }}
     >
-      {/* Icon */}
       <div
         className="w-12 h-12 rounded-lg flex items-center justify-center mb-4"
         style={{
@@ -54,7 +53,6 @@ function FeatureCard({ feature }: { feature: Feature }) {
         <Icon className="w-6 h-6" style={{ color: colors.primary }} />
       </div>
 
-      {/* Headline */}
       <h3
         className="text-lg font-semibold mb-2"
         style={{ color: colors.textPrimary }}
@@ -62,7 +60,6 @@ function FeatureCard({ feature }: { feature: Feature }) {
         {feature.headline}
       </h3>
 
-      {/* Description */}
       <p
         className="text-sm mb-4"
         style={{ color: colors.textSecondary }}
@@ -70,7 +67,6 @@ function FeatureCard({ feature }: { feature: Feature }) {
         {feature.description}
       </p>
 
-      {/* Benefit */}
       <div
         className="pt-4 border-t"
         style={{ borderColor: colors.border }}
@@ -97,7 +93,6 @@ export default function Features() {
       style={{ backgroundColor: colors.background }}
     >
       <div className="container mx-auto px-4">
-        {/* Section Header */}
         <div className="max-w-3xl mx-auto text-center mb-16">
           <h2
             className="text-3xl md:text-4xl font-bold mb-4"
@@ -113,7 +108,6 @@ export default function Features() {
           </p>
         </div>
 
-        {/* Features Grid */}
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {features.features.map((feature, index) => (
             <FeatureCard key={index} feature={feature} />

@@ -1,8 +1,5 @@
-// File: /microservices/auth-service/src/consumers/handlers/handle-user-logout.ts
-// Action: CREATE new file
-
 import type { KafkaMessage } from 'kafkajs';
-import { auth } from '../../config/lucia-config.js'; // Adjust path if necessary
+import { auth } from '../../config/lucia-config.js';
 
 export default async function handleUserLogout(message: KafkaMessage) {
   if (!message.value) {

@@ -1,7 +1,3 @@
-/**
- * @file mongoDatabase.ts
- * @description MongoDB-specific database client implementation
- */
 import type { Document, MatchKeysAndValues } from 'mongodb';
 
 import { type Db, MongoClient } from 'mongodb';
@@ -11,16 +7,11 @@ import {
   type QueryParams,
 } from '../lib/database.js';
 
-/**
- * MongoDB-specific database implementation
- * @class MongoDatabase
- * @extends BaseDatabase
- */
 export class MongoDatabase extends BaseDatabase {
   client: MongoClient;
   params!: DatabaseConnectionParams;
   db?: Db;
-  isConnecting: Promise<void> | null = null; // Track ongoing connection attempt
+  isConnecting: Promise<void> | null = null;
   isConnected = false;
 
   constructor(params: DatabaseConnectionParams) {
@@ -31,14 +22,8 @@ export class MongoDatabase extends BaseDatabase {
     });
   }
 
-  /**
-   * Connects to the MongoDB database
-   * @returns {Promise<void>} A promise that resolves when the connection is established
-   * @throws {Error} If connection fails or DATABASE_URL is not set
-   */
   async connect(): Promise<void> {
     if (this.isConnected) {
-      // MongoDB already connected
       return;
     }
 
@@ -63,14 +48,8 @@ export class MongoDatabase extends BaseDatabase {
     }
   }
 
-  /**
-   * Disconnects from the MongoDB database
-   * @returns {Promise<void>} A promise that resolves when the connection is closed
-   * @throws {Error} If disconnection fails
-   */
   async disconnect(): Promise<void> {
     if (!this.isConnected) {
-      // MongoDB not connected, no need to disconnect
       return;
     }
 
@@ -85,11 +64,6 @@ export class MongoDatabase extends BaseDatabase {
     }
   }
 
-  /**
-   * Retrieves the MongoDB database instance
-   * @returns {Db} The MongoDB database instance
-   * @throws {Error} If not connected
-   */
   async getClient(): Promise<Db> {
     if (this.isConnected && this.db) {
       return this.db;
@@ -107,16 +81,9 @@ export class MongoDatabase extends BaseDatabase {
     if (!this.db) {
       throw new Error('Database connection failed');
     }
-    // console.log(this);
     return this.db;
   }
 
-  /**
-   * Executes a find query on a MongoDB collection
-   * @param params - Query parameters
-   * @returns {Promise<T[]>} An array of matching documents
-   * @throws {Error} If not connected or collection is invalid
-   */
   async find<T>(params: QueryParams<T>): Promise<T[]> {
     const db = await this.getClient();
     const collection = db.collection(params.collection);
@@ -129,12 +96,6 @@ export class MongoDatabase extends BaseDatabase {
     }
   }
 
-  /**
-   * Inserts a single document into a MongoDB collection
-   * @param params - Query parameters including data to insert
-   * @returns {Promise<void>} A promise that resolves when the document is inserted
-   * @throws {Error} If data is missing or insertion fails
-   */
   async insertOne<T>(params: QueryParams<T>): Promise<void> {
     this.validateInsertOneParams(params);
     const db = await this.getClient();
@@ -151,12 +112,6 @@ export class MongoDatabase extends BaseDatabase {
     }
   }
 
-  /**
-   * Updates documents in a MongoDB collection
-   * @param params - Query parameters including filter and data to update
-   * @returns {Promise<void>} A promise that resolves when the update is complete
-   * @throws {Error} If data or filter is missing
-   */
   async update<T>(params: QueryParams<T>): Promise<void> {
     this.validateUpdateParams(params);
     const db = await this.getClient();
@@ -179,12 +134,6 @@ export class MongoDatabase extends BaseDatabase {
     }
   }
 
-  /**
-   * Deletes documents from a MongoDB collection
-   * @param params - Query parameters including filter
-   * @returns {Promise<void>} A promise that resolves when the deletion is complete
-   * @throws {Error} If filter is missing
-   */
   async delete<T>(params: QueryParams<T>): Promise<void> {
     this.validateDeleteParams(params);
     const db = await this.getClient();
@@ -204,15 +153,6 @@ export class MongoDatabase extends BaseDatabase {
   }
 }
 
-/**
- * Creates a MongoDB database instance
- * @function createMongoDatabase
- * @param params - Database connection parameters
- * @returns {MongoDatabase} A configured MongoDB database instance
- * @example
- * const db = createMongoDatabase({ uri: process.env.DATABASE_URL, dbName: 'appdb' });
- * await db.connect();
- */
 export function createMongoDatabase(
   params: DatabaseConnectionParams
 ): MongoDatabase {

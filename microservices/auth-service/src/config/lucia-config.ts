@@ -1,27 +1,16 @@
-/**
- * @file lucia-config.ts
- * @description Initializes the Lucia authentication system with the shared MongoDB database.
- */
-
 import { MongodbAdapter } from '@lucia-auth/adapter-mongodb';
 import { Lucia } from 'lucia';
 import type { Collection, Db } from 'mongodb';
 import { database } from './db-config.js';
 
-// Extend MongodbAdapter to include OauthAccount and MagicLink properties
 interface CustomMongodbAdapter extends MongodbAdapter {
   OauthAccount: Collection;
   MagicLink: Collection;
 }
 
-/**
- * Initializes the Lucia authentication system.
- * @returns {Promise<Lucia>} The initialized Lucia instance.
- * @throws {Error} If Lucia initialization fails.
- */
 export async function initializeLucia(): Promise<Lucia> {
   try {
-    const db: Db = await database.getClient(); // Await the Promise to get the Db instance
+    const db: Db = await database.getClient();
     const adapter = new MongodbAdapter(
       db.collection('session'),
       db.collection('users')
@@ -65,7 +54,6 @@ export async function initializeLucia(): Promise<Lucia> {
   }
 }
 
-// Export auth as a variable to set after DB initialization
 export const auth: Lucia = await initializeLucia();
 
 declare module 'lucia' {

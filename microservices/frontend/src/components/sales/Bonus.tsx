@@ -13,7 +13,6 @@ export default function Bonus() {
     <section className="py-20" style={{ backgroundColor: colors.background }}>
       <div className="container mx-auto px-4">
         <div className="max-w-4xl mx-auto">
-          {/* Section Header */}
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 mb-4">
               <Gift className="w-5 h-5" style={{ color: colors.accent }} />
@@ -38,7 +37,6 @@ export default function Bonus() {
             </p>
           </div>
 
-          {/* Bonuses */}
           <div className="space-y-6">
             {bonus.bonuses.map((item, index) => (
               <div
@@ -49,7 +47,6 @@ export default function Bonus() {
                   border: `2px solid ${colors.primary}30`,
                 }}
               >
-                {/* FREE Badge */}
                 <div
                   className="absolute top-0 right-0 px-4 py-1 text-xs font-bold uppercase"
                   style={{
@@ -60,7 +57,6 @@ export default function Bonus() {
                   FREE
                 </div>
 
-                {/* Bonus Image Placeholder */}
                 <div
                   className="w-full md:w-48 h-32 md:h-auto rounded-lg flex items-center justify-center flex-shrink-0"
                   style={{
@@ -71,7 +67,6 @@ export default function Bonus() {
                   <Sparkles className="w-12 h-12" style={{ color: colors.primary }} />
                 </div>
 
-                {/* Bonus Content */}
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center gap-3 mb-2">
                     <h3
@@ -103,7 +98,6 @@ export default function Bonus() {
             ))}
           </div>
 
-          {/* Total Value */}
           {totalValue > 0 && (
             <div
               className="mt-8 p-6 rounded-xl text-center"

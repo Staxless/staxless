@@ -63,7 +63,6 @@ export default function WhatsInside() {
       style={{ backgroundColor: colors.backgroundSecondary }}
     >
       <div className="container mx-auto px-4">
-        {/* Section Header */}
         <div className="max-w-3xl mx-auto text-center mb-12">
           <div className="inline-flex items-center gap-2 mb-4">
             <Eye className="w-5 h-5" style={{ color: colors.accent }} />
@@ -88,7 +87,6 @@ export default function WhatsInside() {
           </p>
         </div>
 
-        {/* Visual Previews Grid */}
         <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-6 mb-16">
           {whatsInside.visualPreviews.map((preview, index) => (
             <div
@@ -99,7 +97,6 @@ export default function WhatsInside() {
                 border: `1px solid ${colors.border}`,
               }}
             >
-              {/* Image Placeholder */}
               <div
                 className="h-48 flex items-center justify-center relative"
                 style={{
@@ -110,7 +107,6 @@ export default function WhatsInside() {
                   className="w-12 h-12 opacity-30"
                   style={{ color: colors.textMuted }}
                 />
-                {/* Hover overlay */}
                 <div
                   className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
                   style={{ backgroundColor: `${colors.primary}10` }}
@@ -126,7 +122,6 @@ export default function WhatsInside() {
                   </span>
                 </div>
               </div>
-              {/* Content */}
               <div className="p-4">
                 <h4
                   className="font-semibold mb-1"
@@ -147,7 +142,6 @@ export default function WhatsInside() {
           ))}
         </div>
 
-        {/* How It Works */}
         {whatsInside.howItWorks && whatsInside.howItWorks.length > 0 && (
           <div className="max-w-4xl mx-auto">
             <h3

@@ -12,7 +12,6 @@ export default function Reassurance() {
     <section className="py-20" style={{ backgroundColor: colors.background }}>
       <div className="container mx-auto px-4">
         <div className="max-w-4xl mx-auto">
-          {/* Section Header */}
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 mb-4">
               <Shield className="w-5 h-5" style={{ color: colors.success }} />
@@ -37,7 +36,6 @@ export default function Reassurance() {
             </p>
           </div>
 
-          {/* Differentiators */}
           <div className="grid md:grid-cols-2 gap-6">
             {reassurance.differentiators.map((diff, index) => (
               <div

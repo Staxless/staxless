@@ -1,8 +1,3 @@
-/**
- * @file User Authentication Utility
- * @module auth
- * @description Provides utility functions for user authentication and session validation.
- */
 'use server';
 
 import { cookies } from 'next/headers';
@@ -15,10 +10,6 @@ import {
 } from '@/lib/error-handling';
 import { getApiGatewayUrl } from './api-config';
 
-/**
- * @interface User
- * @description Represents a user object with authentication and subscription information
- */
 export interface User {
   id: string;
   email: string;
@@ -30,11 +21,6 @@ export interface User {
   };
 }
 
-/**
- * Retrieves the authenticated user's data by validating the session cookie.
- *
- * @returns {Promise<ActionResult<User>>} A promise that resolves to the user object if authenticated
- */
 export async function getUser(): Promise<ActionResult<User>> {
   try {
     const cookieStore = await cookies();

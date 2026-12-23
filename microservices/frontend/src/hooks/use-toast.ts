@@ -1,6 +1,5 @@
 import React from 'react';
 
-// Inspired by react-hot-toast library
 import type { ToastActionElement, ToastProps } from '@/components/ui/toast';
 
 const TOAST_LIMIT = 1;
@@ -12,7 +11,6 @@ type ToasterToast = ToastProps & {
   action?: ToastActionElement;
 };
 
-// Define action types as an enum
 enum ActionType {
   ADD_TOAST = 'ADD_TOAST',
   UPDATE_TOAST = 'UPDATE_TOAST',

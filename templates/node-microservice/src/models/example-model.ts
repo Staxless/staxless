@@ -1,15 +1,6 @@
-/**
- * @file models/example-model.ts
- * @description Example model demonstrating MongoDB collection pattern.
- * Replace with your own models.
- */
-
 import type { Collection, Db, WithId } from 'mongodb';
 import { database } from '../config/db-config.js';
 
-/**
- * Example document type
- */
 export interface ExampleType {
   _id: string;
   name: string;
@@ -19,9 +10,6 @@ export interface ExampleType {
   updated_at?: Date;
 }
 
-/**
- * MongoDB JSON Schema for validation
- */
 const exampleSchema = {
   bsonType: 'object',
   required: ['_id', 'name', 'status', 'created_at'],
@@ -39,9 +27,6 @@ let cachedCollection: Collection<ExampleType> | null = null;
 let isInitializing = false;
 let initializationPromise: Promise<Collection<ExampleType>> | null = null;
 
-/**
- * Gets or creates the examples collection with schema validation
- */
 const getCollection = async (): Promise<Collection<ExampleType>> => {
   if (cachedCollection) return cachedCollection;
   if (isInitializing && initializationPromise) return await initializationPromise;
@@ -73,13 +58,7 @@ const getCollection = async (): Promise<Collection<ExampleType>> => {
   return await initializationPromise;
 };
 
-/**
- * Example model with CRUD operations
- */
 export const Example = {
-  /**
-   * Create a new example document
-   */
   async create(data: Omit<ExampleType, '_id' | 'created_at'> & { _id?: string }) {
     const collection = await getCollection();
     const doc: ExampleType = {
@@ -93,25 +72,16 @@ export const Example = {
     return doc;
   },
 
-  /**
-   * Find one document by ID
-   */
   async findOne(query: { _id: string }): Promise<WithId<ExampleType> | null> {
     const collection = await getCollection();
     return collection.findOne(query);
   },
 
-  /**
-   * Find all documents matching filter
-   */
   async find(filter: Partial<ExampleType> = {}): Promise<WithId<ExampleType>[]> {
     const collection = await getCollection();
     return collection.find(filter).toArray();
   },
 
-  /**
-   * Update a document by ID
-   */
   async update(id: string, data: Partial<ExampleType>) {
     const collection = await getCollection();
     return collection.updateOne(
@@ -120,9 +90,6 @@ export const Example = {
     );
   },
 
-  /**
-   * Delete a document by ID
-   */
   async delete(id: string) {
     const collection = await getCollection();
     return collection.deleteOne({ _id: id });

@@ -1,7 +1,3 @@
-/**
- * @file oauth-account-model.ts
- * @description Manages the MongoDB schema and operations for OAuth accounts using the shared database service.
- */
 import {
   type Collection,
   type InsertOneResult,
@@ -11,7 +7,7 @@ import {
 import { database } from '../config/db-config.js';
 
 interface OauthAccountSchema {
-  _id?: ObjectId; // Optional _id field for MongoDB documents
+  _id?: ObjectId;
   provider_id: string;
   provider_user_id: string;
   user_id: string;
@@ -36,21 +32,16 @@ const oauthAccountSchema = {
   },
 };
 
-// Static reference to the initialized collection
 let collection: Collection<OauthAccountSchema> | null = null;
 
-/**
- * Initializes the oauthAccount collection with schema validation.
- * @returns {Promise<Collection<OauthAccountSchema>>} The oauthAccount collection.
- */
 export const initializeCollection = async (): Promise<
   Collection<OauthAccountSchema>
 > => {
   if (collection) {
-    return collection; // Return cached collection if already initialized
+    return collection;
   }
   try {
-    const db = database.getClient(); // Triggers connect() if not connected
+    const db = database.getClient();
     const collections = await db
       .listCollections({ name: 'oauthAccount' })
       .toArray();
@@ -72,12 +63,12 @@ export const initializeCollection = async (): Promise<
 
 export const OauthAccount = {
   async create(oauthAccountData: OauthAccountSchema): Promise<InsertOneResult> {
-    const coll = await initializeCollection(); // Lazy initialization
+    const coll = await initializeCollection();
     return await coll.insertOne(oauthAccountData);
   },
 
   async findById(oauthAccountId: string): Promise<OauthAccountSchema | null> {
-    const coll = await initializeCollection(); // Lazy initialization
+    const coll = await initializeCollection();
     const result = await coll.findOne({
       _id: new ObjectId(oauthAccountId),
     });
@@ -88,7 +79,7 @@ export const OauthAccount = {
     provider_id: string,
     provider_user_id: string
   ): Promise<OauthAccountSchema | null> {
-    const coll = await initializeCollection(); // Lazy initialization
+    const coll = await initializeCollection();
     const result = await coll.findOne({
       provider_id,
       provider_user_id,
@@ -101,7 +92,7 @@ export const OauthAccount = {
     provider_user_id: string,
     newProviderUserId: string
   ): Promise<UpdateResult> {
-    const coll = await initializeCollection(); // Lazy initialization
+    const coll = await initializeCollection();
     return await coll.updateOne(
       { provider_id, provider_user_id },
       { $set: { provider_user_id: newProviderUserId } }

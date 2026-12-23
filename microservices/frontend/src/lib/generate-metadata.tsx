@@ -12,7 +12,6 @@ export function generateCustomMetadata({
   description,
   params,
 }: MetadataProps): Metadata {
-  // Use params to create dynamic title or description if needed
   let dynamicTitle: string;
   if (params?.slug) {
     dynamicTitle = `${params.slug} | ${BRAND_CONFIG.seo.title}`;
@@ -32,7 +31,7 @@ export function generateCustomMetadata({
       template: `%s | ${BRAND_CONFIG.seo.title}`,
     },
     description: dynamicDescription,
-    authors: [{ name: BRAND_CONFIG.company.name }], // Using company name as author
+    authors: [{ name: BRAND_CONFIG.company.name }],
     openGraph: {
       type: 'website',
       locale: 'en_US',
@@ -47,7 +46,6 @@ export function generateCustomMetadata({
     },
     keywords: BRAND_CONFIG.seo.keywords,
     metadataBase: new URL(BRAND_CONFIG.company.website),
-    // Add ogImage if available in BRAND_CONFIG
     ...(BRAND_CONFIG.seo.ogImage && {
       openGraph: {
         images: [

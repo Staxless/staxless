@@ -28,43 +28,29 @@ export function LoginForm() {
   const isMagicLinkEnabled = providers.magicLink?.enabled ?? false;
   const hasOAuthProviders = providers.oauth && providers.oauth.length > 0;
 
-  // Generate CSRF token
   const csrfToken = crypto.randomUUID();
 
-  // Check for error in URL params (from OAuth redirects)
   useEffect(() => {
     const error = searchParams.get('error');
     if (error) {
       setUrlError(decodeURIComponent(error));
-      // Clean up URL
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.delete('error');
       window.history.replaceState({}, document.title, newUrl.toString());
     }
   }, [searchParams]);
 
-  /**
-   * Handle redirection to OAuth provider
-   * @param url - The URL to redirect to
-   */
   const handleOAuthRedirect = (url: string) => {
     setIsRedirecting(true);
     if (url === 'https://localhost:3000/session') {
-      // No redirect needed for local session
     } else {
       window.location.href = url;
-      // router.push(url);
     }
   };
 
-  /**
-   * Handle magic link submission
-   * @param e - The form event
-   */
   async function handleMagicLinkSubmit(e: FormEvent) {
     e.preventDefault();
 
-    // Sanitize and validate email
     const sanitizedEmail = email.trim().toLowerCase();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -98,7 +84,6 @@ export function LoginForm() {
         body: JSON.stringify({ email: sanitizedEmail }),
       });
 
-      // Check if response is JSON
       const contentType = response.headers.get('content-type');
       if (!contentType || !contentType.includes('application/json')) {
         throw new Error('Server returned an unexpected response format');
@@ -107,7 +92,6 @@ export function LoginForm() {
       const data = await response.json();
 
       if (response.ok) {
-        // Set CSRF token cookie
         if (window.cookieStore) {
           await window.cookieStore.set({
             name: 'csrf_token',
@@ -120,10 +104,8 @@ export function LoginForm() {
           document.cookie = `csrf_token=${encodeURIComponent(csrfToken)}; path=/; max-age=900; samesite=lax; secure`;
         }
 
-        // Redirect to success page
         router.push(`/magic-link-sent?email=${encodeURIComponent(sanitizedEmail)}`);
       } else {
-        // API error
         toast({
           title: 'Error',
           description: data.error || 'Failed to send magic link',
@@ -132,7 +114,6 @@ export function LoginForm() {
         setIsLoading(false);
       }
     } catch (error) {
-      // Network error or parse error
       logError(error, { action: 'magic-link-login', email });
 
       const errorMessage = error instanceof Error && error.message.includes('unexpected response format')
@@ -161,7 +142,6 @@ export function LoginForm() {
 
   return (
     <div className="space-y-6">
-      {/* URL Error Alert (from OAuth redirects) */}
       {urlError && (
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
@@ -170,7 +150,6 @@ export function LoginForm() {
         </Alert>
       )}
 
-      {/* Magic Link Form - Only show if enabled */}
       {isMagicLinkEnabled && (
         <form className="space-y-4" onSubmit={handleMagicLinkSubmit}>
           <div className="space-y-2">
@@ -235,14 +214,12 @@ export function LoginForm() {
         </Alert>
       )}
 
-      {/* Separator - Only show if both magic link and OAuth are available */}
       {isMagicLinkEnabled && hasOAuthProviders && (
         <Separator
           style={{ backgroundColor: BRAND_CONFIG.brand.colors.border }}
         />
       )}
 
-      {/* OAuth Providers - Only show if available */}
       {hasOAuthProviders && (
         <div className="space-y-3">
           {isMagicLinkEnabled && (

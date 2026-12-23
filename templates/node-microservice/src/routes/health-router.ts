@@ -1,9 +1,3 @@
-/**
- * @file health-router.ts
- * @description Express router for health check endpoints.
- * Provides a simple `/health` endpoint to verify server uptime and status.
- */
-
 import type { NextFunction, Request, Response } from 'express';
 import { Router } from 'express';
 

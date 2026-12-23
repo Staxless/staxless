@@ -1,8 +1,3 @@
-/**
- * @file app/actions/get-checkout-session.ts
- * @description Server action for retrieving Stripe checkout session details
- */
-
 'use server';
 
 import { headers } from 'next/headers';
@@ -27,11 +22,6 @@ export interface CheckoutSessionData {
   paymentStatus: string | null;
 }
 
-/**
- * Retrieves checkout session details from Stripe
- * @param {string} sessionId - The Stripe checkout session ID
- * @returns {Promise<ActionResult<CheckoutSessionData>>} The checkout session details
- */
 export async function getCheckoutSession(
   sessionId: string
 ): Promise<ActionResult<CheckoutSessionData>> {

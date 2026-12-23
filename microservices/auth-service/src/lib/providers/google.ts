@@ -1,9 +1,3 @@
-/**
- * @file GoogleProvider.ts
- * @description Google OAuth provider implementation extending the base Provider class.
- * Handles OAuth client setup and normalization of Google user information.
- */
-
 import * as arctic from "arctic";
 import { Provider, ProviderConfig, NormalizedUserInfo } from "./provider-types.js";
 import { loadSecret } from "../../lib/secrets-manager.js";
@@ -16,25 +10,11 @@ const config: ProviderConfig = {
   usePKCE: true,
 };
 
-/**
- * Google OAuth provider class.
- *
- * Extends the base Provider class to implement Google-specific OAuth flow and user info normalization.
- *
- * @extends Provider
- */
 export class GoogleProvider extends Provider {
   constructor() {
     super(config, "google");
   }
 
-  /**
-   * Creates an instance of the Arctic Google OAuth client.
-   * 
-   * @protected
-   * @returns {arctic.Google} Google OAuth client instance.
-   * @throws Will throw an error if clientId or clientSecret are missing.
-   */
   protected createProviderInstance(): arctic.Google {
     const { clientId, clientSecret } = this.config;
     if (!clientId || !clientSecret) {
@@ -45,13 +25,6 @@ export class GoogleProvider extends Provider {
     return new arctic.Google(clientId, clientSecret, redirectUri);
   }
 
-  /**
-   * Normalizes the raw Google user info into a standard format.
-   * 
-   * @param {any} userInfo - Raw user data from Google API.
-   * @returns {NormalizedUserInfo} Normalized user object.
-   * @throws Will throw an error if user ID is missing from the data.
-   */
   public normalizeUserInfo(userInfo: any): NormalizedUserInfo {
     const id = userInfo.sub;
     const name = userInfo.name || null;

@@ -25,7 +25,6 @@ function MagicLinkSentContent() {
       style={{ backgroundColor: BRAND_CONFIG.brand.colors.background }}
     >
       <div className="w-full max-w-md">
-        {/* Logo and Brand */}
         <div className="mb-8 text-center">
           <Link
             className="mb-4 flex items-center justify-center space-x-2"
@@ -75,7 +74,6 @@ function MagicLinkSentContent() {
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
-            {/* Next Steps */}
             <div>
               <h3
                 className="mb-3 font-semibold"
@@ -120,7 +118,6 @@ function MagicLinkSentContent() {
               </ol>
             </div>
 
-            {/* Troubleshooting Section */}
             <div
               className="rounded-lg border p-4"
               style={{
@@ -154,7 +151,6 @@ function MagicLinkSentContent() {
               </ul>
             </div>
 
-            {/* Back to Login Button */}
             <Link href="/login" className="block">
               <Button
                 className="w-full"
@@ -170,7 +166,6 @@ function MagicLinkSentContent() {
           </CardContent>
         </Card>
 
-        {/* Footer Links */}
         <div className="mt-6 text-center">
           <Link
             className="text-sm hover:underline"

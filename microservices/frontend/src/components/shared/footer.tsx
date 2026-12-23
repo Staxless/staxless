@@ -29,7 +29,6 @@ export default function Footer() {
     >
       <div className="container mx-auto max-w-4xl px-4 py-10 md:py-16">
         <div className="grid grid-cols-1 justify-items-center gap-8 text-center sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4">
-          {/* Company Info */}
           <div className="flex flex-col items-center space-y-4">
             <Link className="flex items-center space-x-2" href="/">
               <Logo size="medium" />
@@ -69,7 +68,6 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Quick Links */}
           <div className="flex flex-col items-center space-y-4">
             <h3
               className="font-bold text-lg"
@@ -111,7 +109,6 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Resources */}
           <div className="flex flex-col items-center space-y-4">
             <h3
               className="font-bold text-lg"
@@ -153,7 +150,6 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Legal */}
           <div className="flex flex-col items-center space-y-4">
             <h3
               className="font-bold text-lg"
@@ -179,7 +175,6 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Bottom Footer */}
       <div style={{ borderTop: `1px solid ${colors.border}` }}>
         <div className="container mx-auto flex max-w-4xl flex-col items-center justify-between px-4 py-6 sm:flex-row">
           <StaxlessBadge />

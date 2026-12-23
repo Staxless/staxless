@@ -1,8 +1,3 @@
-/**
- * Plan Selection Utilities
- * Handles storing and retrieving plan selection across the signup/checkout flow
- */
-
 export interface PlanSelection {
   productId: string;
   priceId: string;
@@ -12,11 +7,8 @@ export interface PlanSelection {
 }
 
 const STORAGE_KEY = 'selectedPlan';
-const EXPIRY_MS = 30 * 60 * 1000; // 30 minutes
+const EXPIRY_MS = 30 * 60 * 1000;
 
-/**
- * Store plan selection in sessionStorage
- */
 export function storePlanSelection(selection: Omit<PlanSelection, 'timestamp'>): void {
   if (typeof window === 'undefined') return;
 
@@ -32,10 +24,6 @@ export function storePlanSelection(selection: Omit<PlanSelection, 'timestamp'>):
   }
 }
 
-/**
- * Retrieve plan selection from sessionStorage
- * Returns null if not found or expired
- */
 export function getPlanSelection(): PlanSelection | null {
   if (typeof window === 'undefined') return null;
 
@@ -45,7 +33,6 @@ export function getPlanSelection(): PlanSelection | null {
 
     const data: PlanSelection = JSON.parse(stored);
 
-    // Check if expired
     if (Date.now() - data.timestamp > EXPIRY_MS) {
       clearPlanSelection();
       return null;
@@ -58,9 +45,6 @@ export function getPlanSelection(): PlanSelection | null {
   }
 }
 
-/**
- * Clear stored plan selection
- */
 export function clearPlanSelection(): void {
   if (typeof window === 'undefined') return;
 
@@ -71,9 +55,6 @@ export function clearPlanSelection(): void {
   }
 }
 
-/**
- * Check if a plan is pre-selected (from URL or sessionStorage)
- */
 export function hasPreSelectedPlan(searchParams: URLSearchParams): boolean {
   const urlPlan = searchParams.get('plan') || searchParams.get('tier');
   if (urlPlan) return true;
@@ -82,22 +63,14 @@ export function hasPreSelectedPlan(searchParams: URLSearchParams): boolean {
   return storedPlan !== null;
 }
 
-/**
- * Get the pre-selected plan tier from URL or sessionStorage
- */
 export function getPreSelectedTier(searchParams: URLSearchParams): string | null {
-  // URL params take priority
   const urlPlan = searchParams.get('plan') || searchParams.get('tier');
   if (urlPlan) return urlPlan.toLowerCase();
 
-  // Fall back to sessionStorage
   const storedPlan = getPlanSelection();
   return storedPlan?.tier.toLowerCase() ?? null;
 }
 
-/**
- * Get the pre-selected price ID from URL or sessionStorage
- */
 export function getPreSelectedPriceId(searchParams: URLSearchParams): string | null {
   const urlPrice = searchParams.get('price') || searchParams.get('priceId');
   if (urlPrice) return urlPrice;
@@ -106,20 +79,14 @@ export function getPreSelectedPriceId(searchParams: URLSearchParams): string | n
   return storedPlan?.priceId ?? null;
 }
 
-/**
- * Get the pre-selected billing interval
- */
 export function getPreSelectedInterval(searchParams: URLSearchParams): 'month' | 'year' {
   const urlInterval = searchParams.get('interval');
   if (urlInterval === 'month' || urlInterval === 'year') return urlInterval;
 
   const storedPlan = getPlanSelection();
-  return storedPlan?.interval ?? 'year'; // Default to annual
+  return storedPlan?.interval ?? 'year';
 }
 
-/**
- * Build redirect URL with plan parameters
- */
 export function buildPlanRedirectUrl(
   basePath: string,
   plan: { tier: string; priceId?: string; interval?: 'month' | 'year' }
@@ -132,9 +99,6 @@ export function buildPlanRedirectUrl(
   return `${basePath}?${params.toString()}`;
 }
 
-/**
- * Determine post-auth redirect based on plan selection
- */
 export function getPostAuthRedirect(searchParams: URLSearchParams): string {
   const hasPlan = hasPreSelectedPlan(searchParams);
 
@@ -151,6 +115,5 @@ export function getPostAuthRedirect(searchParams: URLSearchParams): string {
     return `/checkout?${params.toString()}`;
   }
 
-  // No plan selected - redirect to pricing
   return '/#pricing';
 }
