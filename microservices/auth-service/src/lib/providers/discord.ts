@@ -1,5 +1,5 @@
 import * as arctic from "arctic";
-import { Provider, ProviderConfig, NormalizedUserInfo } from "./provider-types.js";
+import { Provider, type ProviderConfig, type NormalizedUserInfo, type OAuthClient } from "./provider-types.js";
 import { loadSecret } from "../../lib/secrets-manager.js";
 
 const config: ProviderConfig = {
@@ -7,7 +7,6 @@ const config: ProviderConfig = {
   clientSecret: loadSecret('DISCORD_CLIENT_SECRET') ?? process.env.DISCORD_CLIENT_SECRET ?? "",
   userInfoUrl: "https://discord.com/api/users/@me",
   scopes: ["identify", "email"],
-  usePKCE: false,
 };
 
 export class DiscordProvider extends Provider {
@@ -15,14 +14,17 @@ export class DiscordProvider extends Provider {
     super(config, "discord");
   }
 
-  protected createProviderInstance(): arctic.Discord {
+  protected createOAuthClient(): OAuthClient {
     const { clientId, clientSecret } = this.config;
     if (!clientId || !clientSecret) {
       throw new Error("Discord requires DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET");
     }
-    const redirectUri = `${process.env.API_GATEWAY_URL}oauth/discord/callback`;
-     
-    return new arctic.Discord(clientId, clientSecret, redirectUri);
+    const redirectUri = `${process.env.API_GATEWAY_URL}/oauth/discord/callback`;
+
+    return {
+      usePKCE: false,
+      client: new arctic.Discord(clientId, clientSecret, redirectUri),
+    };
   }
 
   public normalizeUserInfo(userInfo: any): NormalizedUserInfo {

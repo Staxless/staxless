@@ -1,5 +1,5 @@
 import * as arctic from "arctic";
-import { Provider, ProviderConfig, NormalizedUserInfo } from "./provider-types.js";
+import { Provider, type ProviderConfig, type NormalizedUserInfo, type OAuthClient } from "./provider-types.js";
 import { loadSecret } from "../../lib/secrets-manager.js";
 
 const config: ProviderConfig = {
@@ -7,7 +7,6 @@ const config: ProviderConfig = {
   clientSecret: loadSecret('GH_OAUTH_CLIENT_SECRET') ?? process.env.GH_OAUTH_CLIENT_SECRET ?? "",
   userInfoUrl: "https://api.github.com/user",
   scopes: ["user:email"],
-  usePKCE: false,
 };
 
 export class GitHubProvider extends Provider {
@@ -15,14 +14,17 @@ export class GitHubProvider extends Provider {
     super(config, "github");
   }
 
-  protected createProviderInstance(): arctic.GitHub {
+  protected createOAuthClient(): OAuthClient {
     const { clientId, clientSecret } = this.config;
     if (!clientId || !clientSecret) {
       throw new Error("GitHub requires GH_OAUTH_CLIENT_ID and GH_OAUTH_CLIENT_SECRET");
     }
-    const redirectUri = `${process.env.API_GATEWAY_URL}/oauth/github/callback`;  
-     
-    return new arctic.GitHub(clientId, clientSecret, { redirectURI: redirectUri });
+    const redirectUri = `${process.env.API_GATEWAY_URL}/oauth/github/callback`;
+
+    return {
+      usePKCE: false,
+      client: new arctic.GitHub(clientId, clientSecret, { redirectURI: redirectUri }),
+    };
   }
 
   public normalizeUserInfo(userInfo: any): NormalizedUserInfo {

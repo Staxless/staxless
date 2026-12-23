@@ -1,12 +1,11 @@
 import * as arctic from 'arctic';
-import { Provider, type ProviderConfig, type NormalizedUserInfo } from './provider-types.js';
+import { Provider, type ProviderConfig, type NormalizedUserInfo, type OAuthClient } from './provider-types.js';
 
 const config: ProviderConfig = {
   clientId: process.env.TEMPLATE_CLIENT_ID ?? '',
   clientSecret: process.env.TEMPLATE_CLIENT_SECRET ?? '',
   userInfoUrl: 'https://api.example.com/user',
   scopes: [],
-  usePKCE: false,
 };
 
 export class TemplateProvider extends Provider {
@@ -14,19 +13,17 @@ export class TemplateProvider extends Provider {
     super(config, 'template');
   }
 
-  // @ts-ignore
-  protected createProviderInstance(): arctic.OAuth2Client {
+  protected createOAuthClient(): OAuthClient {
     const { clientId, clientSecret } = this.config;
     if (!clientId || !clientSecret) {
       throw new Error('Template provider requires TEMPLATE_CLIENT_ID and TEMPLATE_CLIENT_SECRET');
     }
-    const redirectUri = process.env.REDIRECT_URI ?? 'http://localhost:8000/oauth/template/callback';
-    // @ts-ignore
-    return new arctic.OAuth2Client(clientId, clientSecret, {
-      redirectUri,
-      authorizeEndpoint: 'https://accounts.example.com/oauth/authorize',
-      tokenEndpoint: 'https://accounts.example.com/oauth/token',
-    });
+    const redirectUri = `${process.env.API_GATEWAY_URL}/oauth/template/callback`;
+
+    return {
+      usePKCE: false,
+      client: new arctic.GitHub(clientId, clientSecret, { redirectURI: redirectUri }),
+    };
   }
 
   public normalizeUserInfo(userInfo: any): NormalizedUserInfo {

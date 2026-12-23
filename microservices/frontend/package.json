@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "typecheck": "tsc --noEmit",
     "start": "next start --hostname 0.0.0.0",
     "lint": "next lint",
     "find:unused": "next-unused"

@@ -1,5 +1,5 @@
 import * as arctic from "arctic";
-import { Provider, ProviderConfig, NormalizedUserInfo } from "./provider-types.js";
+import { Provider, type ProviderConfig, type NormalizedUserInfo, type OAuthClient } from "./provider-types.js";
 import { loadSecret } from "../../lib/secrets-manager.js";
 
 const config: ProviderConfig = {
@@ -7,7 +7,6 @@ const config: ProviderConfig = {
   clientSecret: loadSecret('MICROSOFT_CLIENT_SECRET') ?? process.env.MICROSOFT_CLIENT_SECRET ?? "",
   userInfoUrl: "https://graph.microsoft.com/v1.0/me",
   scopes: ["User"],
-  usePKCE: true,
 };
 
 export class MicrosoftProvider extends Provider {
@@ -15,14 +14,17 @@ export class MicrosoftProvider extends Provider {
     super(config, "microsoft");
   }
 
-  protected createProviderInstance(): arctic.MicrosoftEntraId {
+  protected createOAuthClient(): OAuthClient {
     const { clientId, clientSecret } = this.config;
     if (!clientId || !clientSecret) {
       throw new Error("Microsoft requires MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET");
     }
-    const redirectUri = `${process.env.API_GATEWAY_URL}/oauth/microsoft/callback`
-     
-    return new arctic.MicrosoftEntraId(clientId, clientSecret, redirectUri, "common");
+    const redirectUri = `${process.env.API_GATEWAY_URL}/oauth/microsoft/callback`;
+
+    return {
+      usePKCE: true,
+      client: new arctic.MicrosoftEntraId("common", clientId, clientSecret, redirectUri),
+    };
   }
 
   public normalizeUserInfo(userInfo: any): NormalizedUserInfo {

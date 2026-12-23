@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { parseCookies, serializeCookie } from 'oslo/cookie';
+import { getUsers, type UserDoc } from '../config/collections.js';
 import { auth } from '../config/lucia-config.js';
 import { magicLinkProvider } from '../config/magic-link-config.js';
 
@@ -31,14 +32,14 @@ export async function handleRegistration(
   _res: Response,
   state: string
 ): Promise<{ sessionId: string; redirectUrl: string }> {
-  // @ts-expect-error
-  const existingUser = await auth.adapter.User.findOne({ email });
+  const users = await getUsers();
+  const existingUser = await users.findOne({ email });
   if (existingUser) {
     throw new Error('Email already registered. Please log in.');
   }
 
   const userId = crypto.randomUUID();
-  const newUser = {
+  const newUser: UserDoc = {
     _id: userId,
     email,
     firstname: firstName,
@@ -48,8 +49,7 @@ export async function handleRegistration(
     subscription: { type: 'free', startDate: new Date() },
     roles: ['user'],
   };
-  // @ts-expect-error
-  await auth.adapter.User.insertOne(newUser);
+  await users.insertOne(newUser);
   const magicLink = await magicLinkProvider.generateMagicLink(userId, state);
   await magicLinkProvider.sendMagicLink(email, magicLink);
 
@@ -61,8 +61,7 @@ export async function handleLogin(
   _res: Response,
   state: string
 ): Promise<{ sessionId: string; redirectUrl: string }> {
-  // @ts-expect-error
-  const user = await auth.adapter.User.findOne({ email });
+  const user = await (await getUsers()).findOne({ email });
   if (!user) {
     throw new Error('No account found. Please register.');
   }

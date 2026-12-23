@@ -1,5 +1,6 @@
 import formData from 'form-data';
 import Mailgun from 'mailgun.js';
+import type { MailgunMessageData } from 'mailgun.js/definitions';
 import { loadSecret } from '../lib/secrets-manager.js';
 
 interface EmailData {
@@ -8,7 +9,8 @@ interface EmailData {
   subject: string;
   text?: string;
   html?: string;
-  [key: string]: unknown;
+  template?: string;
+  'h:X-Mailgun-Variables'?: string;
 }
 
 interface SendResponse {
@@ -45,25 +47,20 @@ export function createMailgunClient(): MailgunClient {
     },
     messages: () => ({
       send: async (data: EmailData): Promise<SendResponse> => {
-        const messageData: Record<string, unknown> = {
-          to: [data.to],
-          from: data.from,
-          subject: data.subject,
-        };
+        const base = { to: [data.to], from: data.from, subject: data.subject };
+        const variables = data['h:X-Mailgun-Variables'];
+        const messageData: MailgunMessageData = data.template
+          ? {
+              ...base,
+              template: data.template,
+              ...(variables ? { 'h:X-Mailgun-Variables': variables } : {}),
+            }
+          : {
+              ...base,
+              text: data.text || '',
+              ...(data.html ? { html: data.html } : {}),
+            };
 
-        if (data.template) {
-          messageData.template = data.template;
-          if (data['h:X-Mailgun-Variables']) {
-            messageData['h:X-Mailgun-Variables'] = data['h:X-Mailgun-Variables'];
-          }
-        } else {
-          messageData.text = data.text || '';
-          if (data.html) {
-            messageData.html = data.html;
-          }
-        }
-
-        // @ts-expect-error - Mailgun types don't include template fields
         const response = await mg.messages.create(domain, messageData);
 
         return {

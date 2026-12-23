@@ -1,8 +1,9 @@
+import type { Db } from 'mongodb';
 import type { BaseDatabase } from '../lib/database.js';
 import { loadSecret } from '../lib/secrets-manager.js';
 import { createMongoDatabase } from './mongo-db-client.js';
 
-export const database: BaseDatabase = createMongoDatabase({
+export const database: BaseDatabase<Db> = createMongoDatabase({
   uri:
     loadSecret('DATABASE_URL') ||
     process.env.DATABASE_URL ||

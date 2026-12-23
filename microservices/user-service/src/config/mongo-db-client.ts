@@ -7,7 +7,7 @@ import {
   type QueryParams,
 } from '../lib/database.js';
 
-export class MongoDatabase extends BaseDatabase {
+export class MongoDatabase extends BaseDatabase<Db> {
   client: MongoClient;
   params!: DatabaseConnectionParams;
   db?: Db;
