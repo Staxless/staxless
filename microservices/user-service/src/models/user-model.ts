@@ -12,6 +12,7 @@ export interface UserType {
   lastname: string;
   email: string;
   avatar?: string;
+  stripe_customer_id?: string;
   created_at: Date;
   roles: string[];
   subscription: {
@@ -46,6 +47,7 @@ const userSchema = {
       pattern: '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$',
     },
     avatar: { bsonType: 'string' },
+    stripe_customer_id: { bsonType: 'string' },
     created_at: { bsonType: 'date' },
     roles: { bsonType: 'array', items: { bsonType: 'string' } },
     subscription: {

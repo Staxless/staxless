@@ -32,19 +32,18 @@ export async function initializeLucia(): Promise<Lucia> {
       }),
       getUserAttributes: ({
         firstname,
+        email,
         subscription,
         roles,
         avatar,
-      }: {
-        firstname?: string;
-        subscription?: string;
-        roles?: string[];
-        avatar?: string;
+        stripe_customer_id,
       }) => ({
         name: firstname,
+        email,
         subscription,
         roles,
         avatar,
+        stripe_customer_id,
       }),
     });
 
@@ -60,10 +59,12 @@ declare module 'lucia' {
   interface Register {
     Lucia: typeof auth;
     DatabaseUserAttributes: {
-      first_name?: string;
-      subscription?: string;
+      firstname?: string;
+      email?: string;
+      subscription?: { type: string; startDate: Date };
       roles?: string[];
       avatar?: string;
+      stripe_customer_id?: string;
     };
     DatabaseSessionAttributes: {
       country?: string;

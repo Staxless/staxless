@@ -27,6 +27,7 @@ interface KafkaMessageData {
   attemptCount?: number;
   nextAttempt?: string;
   failureReason?: string;
+  stripeCustomerId?: string;
 }
 
 async function handleSubscriptionUpdated(
@@ -176,6 +177,12 @@ export default async function handleSubscriptionUpdate(message: KafkaMessage) {
         break;
       case 'user.payment.failed':
         await handlePaymentFailed(data);
+        break;
+      case 'user.stripe_customer.linked':
+        await User.updateOne(
+          { _id: data.id },
+          { $set: { stripe_customer_id: data.stripeCustomerId } }
+        );
         break;
       default:
         console.log(`⚠️  Unknown event key: ${key}`);

@@ -1,4 +1,7 @@
 import { createConsumer } from '../config/kafka-client.js';
+import { getProducer } from '../config/kafka-producer.js';
+import { processWithDeadLetter } from '../lib/dead-letter.js';
+import { withDeduplication } from '../lib/processed-events.js';
 import { paymentEventRegistry } from './handlers/index.js';
 
 let consumer: ReturnType<typeof createConsumer> | null = null;
@@ -25,36 +28,18 @@ export const startUserConsumer = async () => {
     console.log('✅ Subscribed to payment-events topic');
 
     await consumer.run({
-      eachMessage: async ({ topic, partition, message }) => {
-        const eventKey = message.key?.toString();
-
-        if (!(eventKey && paymentEventRegistry.has(eventKey))) {
+      eachMessage: async (payload) => {
+        const eventKey = payload.message.key?.toString();
+        const handler = eventKey ? paymentEventRegistry.get(eventKey) : undefined;
+        if (!handler) {
           console.log(`No handler for event: ${eventKey}`);
           return;
         }
-
-        const handler = paymentEventRegistry.get(eventKey);
-        if (!handler) {
-          return;
-        }
-
-        try {
-          await handler(message);
-          console.log(`✅ Processed event: ${eventKey}`);
-        } catch (error) {
-          const errorMsg =
-            error instanceof Error ? error.message : String(error);
-          console.error(`❌ Error processing event ${eventKey}: ${errorMsg}`);
-
-          if (
-            errorMsg.includes('not a function') ||
-            errorMsg.includes('not connected')
-          ) {
-            console.error(
-              '⚠️  Database connection issue detected. Ensure database is connected before Kafka consumer starts.'
-            );
-          }
-        }
+        await processWithDeadLetter(
+          payload,
+          withDeduplication(handler),
+          getProducer
+        );
       },
     });
 

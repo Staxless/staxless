@@ -41,7 +41,7 @@ export const initializeCollection = async (): Promise<
     return collection;
   }
   try {
-    const db = database.getClient();
+    const db = await database.getClient();
     const collections = await db
       .listCollections({ name: 'oauthAccount' })
       .toArray();
